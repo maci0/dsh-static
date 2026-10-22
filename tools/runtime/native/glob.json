@@ -1,0 +1,13 @@
+{
+  "profile_format": 1,
+  "name": "dsh filesystem glob",
+  "entry": "glob.ts",
+  "emission": "llvm",
+  "abi": {
+    "prefix": "dsh_glob_",
+    "init_symbol": "dsh_glob_init",
+    "sink_register_symbol": "dsh_glob_set_panic_sink",
+    "localize_runtime": true
+  },
+  "exports": [{"export":"globJSON","symbol":"dsh_glob_json","params":["string","string"],"returns":"string"}]
+}

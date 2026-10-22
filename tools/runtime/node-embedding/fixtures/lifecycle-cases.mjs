@@ -1,0 +1,16 @@
+export default {
+  'natural exit': `process.on('exit', code => console.log('exit', code, process._exiting));`,
+  'exit code assignment': `process.exitCode = 37; process.on('exit', code => console.log('exit', code, process.exitCode));`,
+  'listener override': `process.exitCode = 37; process.on('exit', code => { console.log('exit', code); process.exitCode = 23; });`,
+  'explicit exit': `process.on('beforeExit', () => console.log('unexpected')); process.on('exit', code => { console.log('exit', code); process.exitCode = 23; }); process.exit(37); console.log('unreachable');`,
+  'recursive explicit exit': `process.on('exit', code => { console.log('exit', code); process.exit(19); }); process.exit(37);`,
+  'listener removal and once': `const off = () => console.log('unexpected'); process.on('custom', off); process.off('custom', off); process.once('custom', () => console.log('once')); process.emit('custom'); process.emit('custom');`,
+  'beforeExit timer': `let calls = 0; process.on('beforeExit', code => { console.log('before', code); if (calls++ === 0) setTimeout(() => console.log('timer'), 5); }); process.on('exit', code => console.log('exit', code));`,
+  'beforeExit microtask': `process.on('beforeExit', () => Promise.resolve().then(() => console.log('microtask'))); process.on('exit', code => console.log('exit', code));`,
+  'exit drops async work': `process.on('exit', () => { setTimeout(() => console.log('unexpected'), 0); console.log('exit'); });`,
+  'exit listener throw': `process.on('exit', () => { throw new Error('lifecycle control'); });`,
+  'beforeExit listener throw': `process.on('beforeExit', () => { throw new Error('lifecycle control'); }); process.on('exit', code => console.log('exit', code, process.exitCode));`,
+  'uncaught throw': `process.on('exit', code => console.log('exit', code, process.exitCode)); throw new Error('lifecycle control');`,
+  'unhandled rejection': `process.on('exit', code => console.log('exit', code, process.exitCode)); Promise.reject(new Error('lifecycle control'));`,
+  'stdio completion callbacks': `process.stdout.write('雪', () => process.stderr.write('written', () => { process.exitCode = 29; }));`,
+}

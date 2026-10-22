@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import {spawnSync} from 'node:child_process'
+import test from 'node:test'
+const binary=new URL('./.build/probe',import.meta.url).pathname
+function compare(source){
+ const values=[spawnSync(process.execPath,['-e',`Function(${JSON.stringify(source)})()`],{encoding:'utf8',timeout:5000}),spawnSync(binary,['evaluate',source],{encoding:'utf8',timeout:5000})].map(result=>{assert.ifError(result.error);assert.equal(result.status,0,result.stderr);const line=result.stdout.split('\n').find(line=>line.startsWith('{'));assert.ok(line,result.stdout);return JSON.parse(line)})
+ assert.deepEqual(values[1],values[0]);return values[0]
+}
+const info=`({startTime:3.5,endTime:30,finalServiceWorkerStartTime:0,redirectStartTime:4,redirectEndTime:5,postRedirectStartTime:6,finalNetworkRequestStartTime:12,finalNetworkResponseStartTime:20,firstInterimNetworkResponseStartTime:15,encodedBodySize:13,decodedBodySize:18,renderBlocking:true,finalConnectionTimingInfo:{domainLookupStartTime:7,domainLookupEndTime:8,connectionStartTime:9,connectionEndTime:11,secureConnectionStartTime:10,ALPNNegotiatedProtocol:'h2'}})`
+
+test('performance uses a real monotonic clock and process origin shared with its globals',()=>{
+ const result=compare(`return(async()=>{const p=await import('node:perf_hooks');const begin=p.performance.now();await new Promise(resolve=>setTimeout(resolve,30));const end=p.performance.now();console.log(JSON.stringify({shared:p.performance===performance,advanced:end-begin>=25,plausible:begin>=0&&end<10000,origin:Math.abs(Date.now()-performance.timeOrigin-end)<100,instance:performance instanceof p.Performance}))})();`)
+ assert.deepEqual(result,{shared:true,advanced:true,plausible:true,origin:true,instance:true})
+})
+
+test('resource timing preserves real caller timings, connection data, body metadata and cache policy',()=>{
+ const result=compare(`return(async()=>{const p=await import('node:perf_hooks'),performance=p.performance;performance.clearResourceTimings();const timing=${info};const entry=performance.markResourceTiming(timing,'http://timing.invalid/','fetch',globalThis,'',{contentType:'text/plain',contentEncoding:'gzip'},201,'network');const initial=entry.toJSON();timing.endTime=40;const changed=entry.duration,local=performance.markResourceTiming({...timing,startTime:1},'cached','fetch',globalThis,'local',{},200);console.log(JSON.stringify({initial,changed,local:local.transferSize,identity:performance.getEntriesByName('http://timing.invalid/','resource')[0]===entry,ordered:performance.getEntriesByType('resource').map(entry=>entry.name),entry:entry instanceof p.PerformanceEntry,resource:entry instanceof p.PerformanceResourceTiming,tag:Object.prototype.toString.call(entry)}))})();`)
+ assert.equal(result.changed,36.5);assert.equal(result.initial.transferSize,313);assert.equal(result.local,0);assert.deepEqual(result.ordered,['cached','http://timing.invalid/'])
+})
+
+test('marks and measures retain cloned details, named marks, explicit durations and ordered buffers',()=>{
+ const result=compare(`return(async()=>{const {performance:p,PerformanceMark,PerformanceMeasure}=await import('node:perf_hooks');p.clearMarks();p.clearMeasures();const detail={nested:{value:1},bytes:new Uint8Array([0,255])};const mark=p.mark('begin',{startTime:5,detail});detail.nested.value=9;detail.bytes[0]=4;p.mark('end',{startTime:17});const first=p.measure('delta','begin','end'),second=p.measure('duration',{start:'begin',duration:4,detail:{source:'caller'}});const standalone=new PerformanceMark('standalone',{startTime:2});p.measure('standalone-delta','standalone','end');const snapshot={mark:{...mark.toJSON(),detail:{nested:mark.detail.nested,bytes:Array.from(mark.detail.bytes)}},first:first.toJSON(),second:second.toJSON(),names:p.getEntries().map(entry=>entry.name),standaloneBuffered:p.getEntriesByName('standalone').length,classes:[mark instanceof PerformanceMark,first instanceof PerformanceMeasure]};p.clearMarks('begin');p.clearMeasures('duration');snapshot.remaining=p.getEntries().map(entry=>entry.name);console.log(JSON.stringify(snapshot))})();`)
+ assert.equal(result.first.duration,12);assert.equal(result.second.duration,4);assert.deepEqual(result.mark.detail,{nested:{value:1},bytes:[0,255]});assert.equal(result.standaloneBuffered,0)
+})
+
+test('observers deliver sorted real entries asynchronously and support filtering, buffering and disconnect',()=>{
+ compare(`return(async()=>{const {performance:p,PerformanceObserver}=await import('node:perf_hooks');p.clearMarks();p.clearMeasures();let sync=true,asyncDelivery=false;const received=new Promise(resolve=>{const observer=new PerformanceObserver(function(list,self){asyncDelivery=!sync;resolve({entries:list.getEntries().map(entry=>entry.name),marks:list.getEntriesByType('mark').map(entry=>entry.name),named:list.getEntriesByName('early').map(entry=>entry.entryType),same:self===observer&&this===observer});observer.disconnect()});observer.observe({entryTypes:['mark','measure']})});p.mark('late',{startTime:9});p.mark('early',{startTime:2});p.measure('measure',{start:1,end:3});sync=false;const entries=await received;const buffered=new PerformanceObserver(()=>{throw new Error('disconnected callback')});buffered.observe({type:'mark',buffered:true});const records=buffered.takeRecords().map(entry=>entry.name);buffered.disconnect();await new Promise(resolve=>setTimeout(resolve,5));console.log(JSON.stringify({entries,asyncDelivery,records}))})();`)
+})
+
+test('resource buffers enforce their capacity, signal overflow and resume after clear',()=>{
+ const result=compare(`return(async()=>{const {performance:p,PerformanceObserver}=await import('node:perf_hooks');p.clearResourceTimings();p.setResourceTimingBufferSize(2);let full=0;p.onresourcetimingbufferfull=()=>full++;for(let i=0;i<5;i++)p.markResourceTiming({...${info},startTime:i},'resource-'+i,'fetch',globalThis,'',{},200);await new Promise(resolve=>setTimeout(resolve,10));const before=p.getEntriesByType('resource').map(entry=>entry.name);p.clearResourceTimings('resource-0');p.markResourceTiming(${info},'after-clear','fetch',globalThis,'',{},200);p.onresourcetimingbufferfull=null;console.log(JSON.stringify({before,after:p.getEntriesByType('resource').map(entry=>entry.name),full}))})();`)
+ assert.deepEqual(result.before,['resource-0','resource-1']);assert.equal(result.full,1)
+})
+
+test('performance validation rejects invalid names, timestamps, receivers and cache modes',()=>{
+ compare(`return(async()=>{const p=await import('node:perf_hooks'),capture=fn=>{try{fn();return {ok:true}}catch(error){return {name:error.name,code:error.code??null}}};const errors=[()=>new p.PerformanceEntry(),()=>new p.PerformanceResourceTiming(),()=>new p.PerformanceMeasure(),()=>new p.Performance(),()=>p.performance.mark(),()=>p.performance.measure(),()=>p.performance.mark('bad',{startTime:-1}),()=>p.performance.mark('bad',{startTime:'1'}),()=>p.performance.mark('bad',1),()=>p.performance.mark('nodeStart'),()=>p.performance.measure('missing','not-set'),()=>p.performance.measure('invalid',{start:1,end:2,duration:3}),()=>p.performance.getEntriesByName(),()=>p.performance.getEntriesByType(),()=>p.performance.now.call({}),()=>p.performance.setResourceTimingBufferSize(),()=>p.performance.markResourceTiming(${info},'x','fetch',globalThis,'invalid'),()=>new p.PerformanceObserver(null),()=>new p.PerformanceObserver(()=>{}).observe({}),()=>new p.PerformanceObserver(()=>{}).observe({entryTypes:'mark'})].map(capture);console.log(JSON.stringify({errors}))})();`)
+})

@@ -1,0 +1,4 @@
+[submodule "deepseek-harness"]
+	path = deepseek-harness
+	url = https://github.com/maci0/deepseek-harness.git
+	branch = native/port-0.2.1-rc.2

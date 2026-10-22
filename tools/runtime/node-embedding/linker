@@ -1,0 +1,13 @@
+#!/bin/bash
+set -e
+arguments=()
+while (($#)); do
+  if [[ "$1" == '-target' ]]; then
+    shift
+    [[ "$1" == 'x86_64-unknown-linux-gnu' ]] || { echo 'Embedding proof requires the GNU target' >&2; exit 2; }
+  else
+    arguments+=("$1")
+  fi
+  shift
+done
+exec g++ -Wl,--export-dynamic -static-libstdc++ -static-libgcc "${arguments[@]}"

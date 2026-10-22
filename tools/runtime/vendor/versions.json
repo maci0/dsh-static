@@ -1,0 +1,647 @@
+{
+  "scriptcAdapters": {
+    "origin": "scriptc 0.0.33 runtime with existing dsh patches",
+    "compiler": "scriptc 0.4.1 via native FFI",
+    "files": [
+      "scr_number.c",
+      "scr_string.c",
+      "scr_array.c",
+      "scr_bytes.c",
+      "scr_bytes_io.c",
+      "scr_map.c",
+      "scr_closure.c",
+      "scr_ffi.c",
+      "scr_object.c",
+      "scr_union.c",
+      "scr_exception.c",
+      "scr_error.c",
+      "scr_console.c",
+      "scr_lib.c",
+      "scr_path.c",
+      "scr_url.c",
+      "scr_json.c",
+      "scr_async.c",
+      "scr_child.c",
+      "scr_cycle.c",
+      "scr_musl.c",
+      "scr_island.c",
+      "scr_island_posix.c",
+      "scr_island_sqlite3.c",
+      "scr_web.c",
+      "scr_dyn_invoke.c",
+      "scr_async_dyn.c",
+      "scr_inspect.c",
+      "scr_inspect_island.c",
+      "scr_regex.c",
+      "scr_assert.c",
+      "scr_symbol.c",
+      "scr_events.c",
+      "scr_readline.c",
+      "scr_events_emitter.c",
+      "scr_dyn_handle.c",
+      "scr_stream.c",
+      "scr_url_params.c",
+      "scr_dc.c",
+      "scr_qs.c",
+      "scr_util.c",
+      "scr_copying.c",
+      "scr_file_handle.c",
+      "scr_net.c",
+      "scr_http.c",
+      "scr_net_island.c",
+      "scr_loop_epoll.c"
+    ],
+    "localChanges": [
+      "Remove package-name substitutions from ESM loading and CommonJS require; evaluate actual dependency code.",
+      "Resolve embedded entry keys without requiring physical files; honor declared module formats and CommonJS export facades.",
+      "Replace unlinked legacy zlib bridge and fake Zstandard-to-gzip aliases with genuine static zlib/Zstandard codec contexts and worker-backed operations.",
+      "Replace inert process listeners with the event emitter and integrate beforeExit and exit into the native lifecycle.",
+      "Remove global package-name guessing and cross-kind dependency fallback; install real per-importer resolution callbacks.",
+      "Keep diagnostic stack messages and stdio completion callbacks; link the real HTTP socket bridge with actual OpenSSL HTTPS client/server encryption and real accepted-socket lifecycle.",
+      "Replace blocking stdin with lazy real libuv pipe/TTY input and bounded asynchronous file reads; preserve the original stdin descriptor. Normalize Writable typed-array views into byte buffers, preserve binary stdout/stderr, and export shared HTTP header validators following Node 26.12.0. Seven stdio controls, header validation comparisons and six actual Node/relocated SDK, SDK-minimal and ACP profile controls pass. Prompt streaming and full stdio output error/backpressure behavior remain unfinished.",
+      "Decode current single-byte labels with SDK tables and UTF-16/CJK with static ICU 78.3; preserve BOM, fatal, and streaming state against Node 26.12.0 controls.",
+      "Route live disk module source through package-scope classification and cjs-module-lexer static named-export detection; preserve require context and validate native source-loader results.",
+      "Use libuv 1.53.0 worker-backed OS DNS lookup/service operations, actual host flags, and Node 26.12.0 IP literal grammar; unported DNS record/configuration operations fail explicitly.",
+      "Implement recursive uncloneable marking, actual untransferable-marker state, shared cloned buffer/view aliases, boxed primitive clones, and resistant disposable abort listeners; compare with Node 26.12.0. Actual Workers and complete structured-clone conformance remain incomplete.",
+      "Replace the old asynchronous spawn polling/discarded-stdin shim with real libuv processes and streams; export the actual ChildProcess, preserve binary I/O, cwd/env/stdio/signals/exit ordering, and implement execFile/exec capture. Add mutable stream water-mark defaults. UID/GID now use real libuv spawn flags. Sync spawn/exec forms use a private libuv loop with genuine byte capture, input, limits, timeout, signal/error fields, descriptor cleanup and child reaping. Fork/IPC remain unfinished.",
+      "Implement util.aborted with genuine-signal validation, resistant listeners and weak resource lifetime; actual cyclic collection is tested through a fixture-only GC hook.",
+      "Expose fs.globSync through a public scriptc 0.4.1 library-mode archive with localized runtime and serialized byte spans. Actual package discovery, pattern/exclusion/symlink handling and Dirent kinds match tested Node cases; callback exclusions remain explicit unsupported operations.",
+      "Port current Node TLS identity matching and errors; use current Ada 4.0.0 for real URL domain normalization and libuv for IP canonicalization. Expose the real current bundled root certificates. TLS transport and chain verification use actual OpenSSL.",
+      "Implement Intl.ListFormat with real static ICU CLDR formatting, locale canonicalization/resource lookup, UTF-16 parts and validation, iterator cleanup, private native handles and genuine clone rejection; add shared getCanonicalLocales. Seven current Node comparison tests pass. Other legacy/missing Intl classes remain unmigrated.",
+      "Port the system package 0.1.2 flock binding to real asynchronous libuv work and flock(2), retaining its actual JavaScript wrapper. Resolve its statically linked musl binding explicitly; other Node-API addons remain rejected. Remove the fabricated glibc runtime report field from this musl host.",
+      "Replace placeholder FileHandle with libuv-backed real descriptors, asynchronous operations, retained in-flight ownership and close. Provide genuine stat/fstat identities and bigint fields; preserve exclusive creation, requested modes and caller-owned descriptors across whole-file API forms and recursive mkdir. Validate against Node and actual atomic-write package. Unported FileHandle/Stats APIs remain incomplete.",
+      "Replace the legacy process.kill string parser that silently treated unknown signal names as probes with validated named/numeric signals and actual uv_kill errno/return behavior; ignore SIGPIPE like Node so closed child pipes report EPIPE. This does not implement process-wide graceful signal handlers.",
+      "Replace node:net socket/server refusal with genuine libuv TCP/Unix transports; share the Duplex class with HTTP upgrades, expose actual socket counters/endpoints, integrate native timer deadlines, and wait for actual active-write cancellation before failing queued callbacks.",
+      "Replace 456 lines of handwritten WHATWG streams with unchanged web-streams-polyfill 4.3.0; expose actual stream controllers and BYOB readers, and migrate Node/web adapters from timer-based completion to actual drain, finish, error and cancellation events. Preserve Node Duplex projection behavior and asynchronous session ZIP output.",
+      "Replace placeholder perf_hooks values with a native process-start clock, actual mark/measure/resource entries, bounded resource buffers and asynchronous observers; expose real shared global performance classes. Unsupported event-loop metrics fail explicitly. Enforce and export the actual default HTTP header budget for complete and partial request/response headers; oversized server requests receive 431 and client responses fail with HPE_HEADER_OVERFLOW. Normalize optional falsy local bind parameters like Node, including Undici null addresses.",
+      "Use native engine compilation with actual CommonJS filenames/source lines; compile/evaluation errors clear cached exports. Preserve real engine stacks in uncaught job diagnostics. Add Web-stream finished lifecycle observation, actual read history and Node/Web stream predicates, including isDisturbed.",
+      "Replace the no-op module.stripTypeScriptTypes with lazily embedded Amaro1.2.2 executing its genuine WebAssembly parser. Match the current Node strip-only API validation and SyntaxError codes, preserve sourceURL annotations, and use actual script/sourceURL metadata in stack formatting.",
+      "Before immediate process.exit, kill and synchronously reap owned PTY children through an OS-only hook. Share that operation with normal PTY teardown; never free live JavaScript frames during process.exit. The existing owned-child exit control exposed and verifies the race fix.",
+      "Route embedded adapter cleanup through an owning-thread LIFO registry and drain before the native runtime thread returns. Library-mode reset and standalone adapter atexit behavior stay separate. A fixture checks actual thread identity, reverse registration order and cleanup before the FFI host resumes; full isolated-worker adapter state remains unfinished.",
+      "Embedded runtime core state, allocation/GC cells and owner hooks use native TLS; actual native runtime entry can be owned by independent OS threads. Native I/O/class/realm/VM/HTTP registries and installation flags are thread-owned. Process immutable tables, ICU data, SIGPIPE configuration, performance origins and WAMR synchronized engine lifecycle retain deliberate shared ownership. SQLite/legacy poller/PTY resources close on owning-runtime teardown.",
+      "Replace the public same-thread JavaScript MessagePort queue with native FIFO/uv_async transport, thread-owned native classes/callbacks/async frames and actual ref/unref, close, GC and teardown. The JS graph adapter preserves host objects, sparse properties, errors, typed views and shared backing stores; bytecode/raw SAB pointer packets remain private. Native endpoint transfers, receiver adoption and structuredClone share the packet ownership backend; Worker construction remains incomplete."
+    ]
+  },
+  "systemErrors": {
+    "source": "@scriptc/runtime 0.4.1 src/scr_system_errors.h",
+    "contract": "Complete name/message table compared with Node 26.12.0; header retains Node/libuv license."
+  },
+  "textDecoderTables": {
+    "source": "@scriptc/runtime 0.4.1 src/scr_text_decoder_{labels,data}.h"
+  },
+  "icu": {
+    "version": "78.3",
+    "source": "https://github.com/unicode-org/icu/releases/download/release-78.3/icu4c-78.3-sources.tgz",
+    "sha256": "3a2e7a47604ba702f345878308e6fefeca612ee895cf4a5f222e7955fabfe0c0",
+    "license": "vendor/icu/LICENSE",
+    "nodeConverterReference": "Node v26.12.0 src/node_i18n.cc and lib/internal/encoding.js; vendor/node/LICENSE",
+    "staticLibraries": [
+      "libicui18n.a",
+      "libicuuc.a",
+      "libicudata.a"
+    ],
+    "listFormatterReference": "Node v26.12.0 deps/v8/src/objects/{intl-objects,js-locale,js-list-format}.cc and ICU listformatter.h; vendor/node/LICENSE and vendor/icu/LICENSE",
+    "dateTimeFormatterReference": "Node v26.12.0 deps/v8/src/objects/{intl-objects,js-date-time-format}.cc and ICU calendar/smpdtfmt/dtitvfmt/dtptngen APIs; vendor/node/LICENSE and vendor/icu/LICENSE"
+  },
+  "quickjs": {
+    "version": "0.17.0",
+    "source": "https://github.com/quickjs-ng/quickjs/releases/tag/v0.17.0",
+    "localChanges": [
+      "Owned native continuation context captured at promise reaction registration and generic job enqueue; restored during actual engine execution, including await, with GC marking and teardown ownership.",
+      "Protect engine-owned ArrayBuffers against JavaScript transfer while preserving native detachment, so WebAssembly memory cannot escape lifetime and growth checks.",
+      "Implement genuine AddToKeptObjects retention for WeakRef construction and dereference, including nonglobal symbols. A runtime-owned identity hash set retains targets until the host finishes its complete microtask checkpoint, then releases them for real collection and FinalizationRegistry delivery; roots also release at teardown.",
+      "Track real lexer-recognized sourceURL comments as separate debug atoms, preserving original module identities and dynamic import bases. Propagate labels to nested functions, stacks and getScriptNameOrSourceURL; retain atoms through native bytecode serialization and GC. Local bytecode format is29, distinct from upstream28. Four additional Node comparisons cover pragma grammar versus literal data, ESM origin/imports, structured call sites and real write/read bytecode round trips.",
+      "Expose native context-reference marking for host-owned realms so their strong context edges participate in cycle collection. Contexts are actual JS_NewContext realms in the same runtime/heap budget, not object/Function approximations.",
+      "Use actual contextified global objects with separate native declaration records; preserve host sandbox identity, lexical variables, globals, accessors, descriptors and readonly intrinsic constants. Compile vm.Script once to trusted native bytecode and restore into selected real realms with source offsets. Native nested interrupt deadlines stop synchronous hot loops without catch-based escape.",
+      "Keep runtime-only host dynamic-import hooks on real compiled functions, including nested functions and dynamic evaluation, separately from bytecode serialization. Default VM imports reject with the actual missing-callback error rather than reaching the application loader.",
+      "Format default native Error stack headers lazily, preserving name/message changes before first access and custom prepareStackTrace values. CaptureStackTrace retains native frame data in lazy own accessors. VM compiler syntax diagnostics include the actual source line and caret; the main Web prelude no longer replaces the default stack formatter.",
+      "Register deserialized RegExp objects in the native reference table so subsequent graph references stay aligned; release temporary SharedArrayBuffer tables on serializer failure. Add intrinsic buffer-brand, detachability and validated native transfer-detachment APIs.",
+      "Allow arbitrary assigned Error.stack values and materialize non-enumerable own stack properties; public clone/port controls cover strings, undefined, numbers and objects with native Error subclasses and causes."
+    ]
+  },
+  "sqlite": {
+    "version": "3.54.1",
+    "source": "https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip",
+    "sha3_256": "92281c86e2957f9b9305890f9ac04204caa7b677cc868dc326d942689df28e30"
+  },
+  "commonJsLexer": {
+    "package": "cjs-module-lexer",
+    "version": "2.3.0",
+    "entry": "lexer.js (JavaScript CommonJS implementation)",
+    "source": "https://github.com/nodejs/cjs-module-lexer"
+  },
+  "libuv": {
+    "version": "1.53.0",
+    "source": "https://dist.libuv.org/dist/v1.53.0/libuv-v1.53.0.tar.gz",
+    "sha256": "cb0d6dd2128d5a95bd242c6cc982a24fe608fa93da57b6b4ec763b0018c53e64",
+    "license": "vendor/libuv/LICENSE",
+    "reference": "Node v26.12.0 lib/dns.js, internal/dns/{promises,utils}.js, internal/net.js and src/cares_wrap.cc; vendor/node/LICENSE"
+  },
+  "ada": {
+    "version": "4.0.0",
+    "source": "https://github.com/ada-url/ada/releases/tag/v4.0.0",
+    "files": {
+      "ada.cpp": "1c722f8f5355d6bf2bf3601870684edc875aa8f56b4d4735440d96263dd0207c",
+      "ada.h": "0010b17b3ff489e13998e86d921b16e1643e370ee3276c584f1b0c4b72bdf628",
+      "ada_c.h": "75641082708f01f61f4a8924ae6df19e172e737ced7265965b01a83ebec14f7c"
+    },
+    "verification": "SHA256 digests from the official immutable GitHub release assets",
+    "license": "vendor/ada/LICENSE",
+    "reference": "Node v26.12.0 src/node_url.cc DomainToASCII/DomainToUnicode; vendor/node/LICENSE"
+  },
+  "nodeRootCertificates": {
+    "version": "26.12.1",
+    "source": "https://nodejs.org/dist/v26.12.1/node-v26.12.1.tar.xz",
+    "sourceSha256": "053e3b296859b6d8d93f99ef97fa9cec1c4ee171c72968100c649978c1dbd38c",
+    "file": "src/node_root_certs.h",
+    "fileSha256": "a7763e3c80a7fa68f7b49174a39213359005f8b8c2320d7baeb59d076bb50745",
+    "license": "vendor/node/LICENSE (complete upstream notice)"
+  },
+  "nativeGlob": {
+    "compiler": "scriptc 0.4.1 public library mode",
+    "entry": "tools/runtime/glob.c; serialized sync/async spans to tools/runtime/glob-library.c dedicated SDK owner",
+    "profile": "native/glob.json",
+    "runtimeIsolation": "SDK library remains single-instance on one dedicated OS thread. Sync callers wait for owned copies; async callers submit native libuv work and complete on their own runtime/async frame. Callback, lazy async iterator and sync public APIs share validation and Dirent conversion.",
+    "limitations": [
+      "callback exclusions explicitly unsupported",
+      "Dirent mode snapshots use lstat and can fail on concurrent removal",
+      "Async iteration currently returns an owned snapshot from the SDK query; it does not stream directory batches."
+    ],
+    "compilerCache": "Compiler/runtime manifests and version-named stamp invalidate the archive when SDK versions change, including preserved package mtimes."
+  },
+  "landlockLauncher": {
+    "source": "deepseek-harness/native/system/packages/entry/src/main.c",
+    "sourceSha256": "0b3f13a6d19b809ea5a895a4873fe94cdea02471f928f214266dfd0a22a949b5",
+    "package": "@deepseek-ai/node-addon-system-linux-x64",
+    "packageVersion": "0.1.2",
+    "installPath": "node_modules/@deepseek-ai/node-addon-system-linux-x64/bin/landlock-run",
+    "target": "x86_64-linux-musl (statically linked)",
+    "license": "licenses/landlock-run/LICENSE"
+  },
+  "nativeFlock": {
+    "source": "deepseek-harness/native/system/packages/entry/src/flock.c",
+    "sourceSha256": "c1aa773c7a62b03ce3973156b928f41773fef9407afd79d71b2f625b5616421f",
+    "port": "tools/runtime/flock.c",
+    "package": "@deepseek-ai/node-addon-system-linux-x64",
+    "packageVersion": "0.1.2",
+    "binding": "bin/musl/system.node (statically linked port; no dlopen or placeholder file)",
+    "license": "licenses/landlock-run/LICENSE",
+    "verification": "Actual Node-API binding comparison, independent C oracle, descriptor contention/release, process death, async callback validation and exit cleanup; real FileHandle locks and bigint inode identity now verified."
+  },
+  "nativeFiles": {
+    "implementation": [
+      "tools/runtime/files.c",
+      "tools/runtime/files.js"
+    ],
+    "backend": "libuv 1.53.0 file operations, real retained file descriptions and per-thread file-binding state",
+    "reference": "Node 26.12.0 lib/internal/fs/{promises,utils}.js; vendor/node/LICENSE",
+    "verification": "15 tests: current Node comparisons for descriptors, locks, inode identity, modes, byte paths, cancellation and actual atomic-write; worker-pool-blocked rename proves asynchronous submission and owned paths. A real four-thread C fixture cycles 32 private QuickJS runtimes, drains already-running pipe reads and 4096 queued opens and 64 queued closes, suppresses stopped callbacks and checks zero descriptor growth.",
+    "limitations": [
+      "FileHandle vectored/stream APIs and chown/utimes unported",
+      "readFile user buffers explicitly unsupported",
+      "complete Stats Temporal behavior unported",
+      "File binding supports one runtime at a time on each owning OS thread; the complete adapter and loop still need per-runtime isolation for Worker threads."
+    ]
+  },
+  "zlib": {
+    "version": "1.3.2",
+    "source": "https://zlib.net/fossils/zlib-1.3.2.tar.gz",
+    "sha256": "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16",
+    "license": "vendor/zlib/LICENSE",
+    "verification": "Official zlib.net published SHA256, also official madler/zlib release asset digest"
+  },
+  "zstd": {
+    "version": "1.5.7",
+    "source": "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz",
+    "sha256": "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3",
+    "license": "vendor/zstd/LICENSE",
+    "verification": "Official facebook/zstd v1.5.7 release and its published .tar.gz.sha256 sidecar"
+  },
+  "nativeCodecs": {
+    "implementation": [
+      "tools/runtime/codecs.c",
+      "tools/runtime/codecs.js"
+    ],
+    "backend": "Static zlib 1.3.2 and Zstandard 1.5.7; actual opaque contexts, libuv workers and retained in-flight ownership",
+    "reference": "Node v26.12.0 lib/zlib.js and src/node_zlib.cc; vendor/node/LICENSE",
+    "verification": "9 tests: independent Node decoding, dictionaries/checksums, concatenation/skippable/split frames, truncated prefix recovery, limits, pledges/reset, actual incremental streams, CRC32, timer responsiveness, callback failures and exit cleanup.",
+    "limitations": [
+      "Brotli and in-place codec parameter changes explicitly unsupported",
+      "Private Node binding handles are not emulated; upstream public Zstandard decoder is used",
+      "Codec state remains process-wide; graceful shutdown drains pending native work before freeing the engine."
+    ]
+  },
+  "nativeWebStreams": {
+    "implementation": "tools/runtime/vendor/scriptc/src/scr_web.c",
+    "reference": "WHATWG Streams readable default controller pull/queue algorithms; Node 26.12.0 node:stream/web",
+    "verification": "Node comparisons for idle pull/timer responsiveness and queue-size/validation; actual upstream session ZIP stream with delayed lineage, slow consumer and independent fflate decode.",
+    "limitations": [
+      "Legacy stream implementation remains incomplete; byte/BYOB streams explicitly unsupported",
+      "Not a full WHATWG conformance certification"
+    ]
+  },
+  "nativeAsyncContext": {
+    "implementation": [
+      "tools/runtime/async-context.c",
+      "tools/runtime/async-local-storage.js"
+    ],
+    "engine": "QuickJS-ng 0.17.0 local continuation-data extension in quickjs.c/quickjs.h; capture reaction context at registration and generic job context at enqueue; retain/mark/free with actual jobs and reactions",
+    "reference": "Node v26.12.0 internal/async_context_frame.js and internal/async_local_storage/{async_context_frame,run_scope}.js; vendor/node/LICENSE",
+    "verification": "10 Node comparisons: intrinsic await, overlapping scopes, registration vs resolution, actual native timers/file/DNS/codec/child/HTTP callbacks, bind/snapshot/this, defaults/disable/exit/scopes, unreachable cycles, live callback store retention/release, generators/thenables, actual AgentRegistry.",
+    "limitations": [
+      "AsyncResource and async-hook/id surfaces remain legacy and require migration",
+      "Not a full Node async_hooks conformance claim"
+    ]
+  },
+  "nativeUpgradeSockets": {
+    "implementation": [
+      "tools/runtime/upgrade-socket.js",
+      "tools/runtime/vendor/scriptc/src/scr_net.c",
+      "tools/runtime/vendor/scriptc/src/scr_net_island.c"
+    ],
+    "backend": "Actual Duplex queues connected to native socket read pause/resume, write-buffer drain, FIN, timeout, error and close callbacks; no fabricated stream state or handles",
+    "reference": "Node v26.12.0 net.Socket and internal/streams/writable.js; vendor/node/LICENSE",
+    "verification": "10 controls: nested corking and cancellation against Node; actual ws frames, writable lengths, ping/pong, graceful close, 16 MiB kernel backpressure, peer reset including pending write/end callbacks, actual idle timeout under both Node and native.",
+    "limitations": [
+      "Accepted HTTP upgrades share the exported net.Socket Duplex class; their transport still uses the legacy HTTP backend",
+      "Ref/unref, keep-alive and type-of-service remain explicitly unsupported on legacy accepted HTTP upgrades",
+      "Legacy HTTP server-close lifecycle remains incomplete"
+    ]
+  },
+  "nativeDateTimeFormat": {
+    "implementation": [
+      "tools/runtime/intl.cc",
+      "tools/runtime/intl-date-time.inc",
+      "tools/runtime/intl-date-time-format.js"
+    ],
+    "backend": "Actual static ICU calendars, named/offset/host time zones, locale pattern generation, SimpleDateFormat and DateIntervalFormat; owned opaque native objects with GC finalizers and cloned proleptic Gregorian calendars",
+    "reference": "Node v26.12.0 js-date-time-format.cc and intl-objects.cc; vendor/node/LICENSE",
+    "verification": "13 Node comparisons: multilingual formats and parts; named zones, aliases, numeric offsets and DST; extreme/historical dates; calendars/numbering/hour cycles/styles and locale negotiation; validation/coercion order; receivers, binding, descriptors, legacy wrappers, clone rejection and GC; actual interval parts/sources; Date locale methods and host defaults; actual harness timestamp/zone code. All 418 current Node supported named zones are compared for real winter/summer offsets.",
+    "limitations": [
+      "Temporal objects and other missing Intl constructors remain unported",
+      "Not a complete ECMAScript Intl conformance certification"
+    ]
+  },
+  "nativeSyncChildren": {
+    "implementation": [
+      "tools/runtime/child.c",
+      "tools/runtime/child-sync.inc",
+      "tools/runtime/child-process.js"
+    ],
+    "backend": "Real libuv processes on a private synchronous loop; actual pipe bytes, inherited descriptors, UID/GID flags, timeout/kill, aggregate capture limits, process exit and reaping. Shared asynchronous callbacks are not pumped.",
+    "reference": "Node v26.12.0 lib/child_process.js, lib/internal/process/per_thread.js and src/spawn_sync.cc; vendor/node/LICENSE",
+    "verification": "12 Node comparisons: binary inputs/encodings, cwd/environment/argv0, extra and inherited descriptors/offsets, launch/pipe failures, exit/signal fields, timeout and handled signals, large duplex I/O, maxBuffer, surviving descendants, exec return/error fields, actual shared-loop blocking, argument/IPC validation, binary stderr forwarding, repeated descriptor closure/reaping, sync/async UID/GID and actual named signal delivery/errors. Full runtime gate 161/161 passes.",
+    "limitations": [
+      "Fork/IPC remain explicitly unsupported",
+      "Process-wide graceful signal handlers, general PTY/TTY and complete worker/PTC services remain unfinished",
+      "Linux x86_64 distribution; not cross-platform certification"
+    ]
+  },
+  "nativeSockets": {
+    "implementation": [
+      "tools/runtime/sockets.c",
+      "tools/runtime/sockets.js",
+      "tools/runtime/upgrade-socket.js"
+    ],
+    "backend": "Actual libuv TCP and Unix stream handles on the shared native loop; opaque GC-owned resources, active-I/O roots, real DNS attempts, read/write/shutdown/reset callbacks and native timer deadlines. Existing Duplex queues provide backpressure; no fabricated Node handles. An active prepare handle exists only within outer-loop turns and deadline queries, so libuv advances unreferenced work without adding process liveness or spinning on an empty loop.",
+    "reference": "Node v26.12.0 lib/net.js, lib/internal/streams/writable.js and src/tcp_wrap.cc; libuv 1.53.0 TCP/pipe/timer APIs; vendor/node/LICENSE and vendor/libuv/LICENSE",
+    "verification": "29 Node controls: emitClose streams; optional local-bind defaults and invalid-address rejection; binary before-connect I/O, addresses and half-close; filesystem/abstract Unix endpoints and existing-file preservation; real DNS failure/fallback; server close/count/drop; IPv6/dual stack; 16 MiB paused-peer backpressure; deadlines/async context; peer RST and cancellation callback ordering; abort; reconnect/relisten; actual fd 3 ownership; stable descriptors; ref/unref natural exit; idle/active GC; callback throws and pending-I/O exit; keep-alive options and kernel TOS readback; unused/no-transport lifecycle. Full runtime gate 211/211 passes. Also verifies low idle CPU with HTTP/file watching and actual unreferenced native I/O/timers while the foreign HTTP loop owns liveness. Additional controls cover EOF-before-FIN callback ordering, abort cause/listener collection and actual Duplex automatic destruction.",
+    "limitations": [
+      "TLS now uses actual OpenSSL memory BIOs over Duplex streams; HTTPS/HTTP2 integration remains incomplete",
+      "BlockList, SocketAddress, BoundSocket, onread buffers, disabled stream halves and custom stream hooks remain unfinished",
+      "Legacy HTTP upgrade backend does not implement ref/unref, keep-alive or type-of-service controls",
+      "Linux x86_64 and one invocation per process; not full Node net conformance certification"
+    ]
+  },
+  "openssl": {
+    "version": "4.0.3",
+    "source": "https://github.com/openssl/openssl/releases/download/openssl-4.0.3/openssl-4.0.3.tar.gz",
+    "sha256": "325b5c806167c13b40b1ffeadfe0248197c00eccc4cf123ec1e28d2d2fd216d9",
+    "license": "vendor/openssl/LICENSE.txt",
+    "verification": "Official latest stable release API and published SHA256 sidecar agree; checked2026-10-21",
+    "build": "Static musl libssl/libcrypto, built-in providers; no shared libraries, external provider modules or runtime config files required"
+  },
+  "nativeTLS": {
+    "implementation": [
+      "tools/runtime/tls.c",
+      "tools/runtime/tls.js"
+    ],
+    "backend": "Static OpenSSL4.0.3 SSL_CTX/SSL objects, memory BIOs over actual Duplex I/O, real chain verification and current Node hostname checks; native GC finalizers and transport-flush callbacks own cleanup. Bundled current Node CA roots; explicit CA stores isolated per context. No fabricated private Node handles.",
+    "reference": "Node26.12.0 TLS API, lib/internal/tls and deps/ncrypto certificate formatting/error codes; OpenSSL4.0.3 public SSL/BIO/X509 APIs; vendor/node/LICENSE and vendor/openssl/LICENSE.txt",
+    "verification": "22 controls against actual independent Node TLS peers: trusted/rejected chains, expiry and hostname/SAN spoof rejection; SNI/ALPN and incompatible ALPN; TLS1.2/1.3; mutual credentials and missing credentials; encrypted keys with embedded-NUL passphrases; cipher preference; real exported key material;16MiB backpressure, FIN/reset/cancellation; custom identity policy; real arbitrary Duplex relay; callback failures, async context, repeated fd closure/GC and abort cause; context rotation preserves mTLS policy; honest OpenSSL version. Full runtime gate233/233PASS.",
+    "limitations": [
+      "Complete HTTP message/lifecycle APIs and HTTP/2 remain incomplete",
+      "PFX, server SNI routing/callbacks, PSK, OCSP, session/ticket extraction and key/cert replacement remain explicit unsupported operations",
+      "Detailed certificate chains and full X509 objects, signature/group details, fragment controls and tracing remain incomplete",
+      "Not full Node TLS/crypto conformance or live-provider certification; one invocation per process"
+    ]
+  },
+  "nativeHTTPS": {
+    "implementation": [
+      "tools/runtime/tls-http.inc",
+      "tools/runtime/tls.js",
+      "tools/runtime/vendor/scriptc/src/scr_net_island.c",
+      "tools/runtime/vendor/scriptc/src/scr_http.c",
+      "tools/runtime/vendor/scriptc/src/scr_net.c",
+      "tools/runtime/vendor/scriptc/src/scr_island.c"
+    ],
+    "backend": "Real OpenSSL SSL objects and fd BIOs through the existing HTTP parser/socket transport; shared native TLS contexts and actual chain/Node hostname verification before application bytes. Actual queued plaintext, write flush/drain/finish and encrypted shutdown retries. Original TLS errors and resistant AbortSignal cause/cleanup retained. No external Node or fabricated private handles. IncomingMessage is the actual shared Readable; its high-water mark pauses/resumes the real C socket. HTTP framing classifies actual TCP EOF and destroys incomplete exchanges without a secondary failed TLS shutdown. Servers attach the same genuine fd transport at accept, verify client certificates before requests, and expose actual SSL protocol/cipher/certificate metadata on the accepted Duplex. Real handshake deadlines, server close/closeAllConnections and encrypted HTTP upgrades share the existing parser and native socket registry.",
+    "verification": "32 controls against independent Node HTTPS peers cover encrypted GET/chunked POST, chain/hostname/expiry/SAN policy, real upload/download backpressure and callbacks, encrypted client keys, Agent options, abort/timeout, Readable response lifecycle and truncated bodies. Server controls compare actual accepted-socket identity, mutual authentication, rejection of missing/untrusted client certificates and plaintext, explicit untrusted/missing-certificate opt-in, handshake timeout with reentrant destruction, listener-preserving closeAllConnections, active/idle keep-alive shutdown and real ws text/binary/ping/pong/close over TLS. Invalid credentials fail before listen. Full runtime gate245/245PASS. Four actual CLI controls compare Node and relocated native HTTP/HTTPS profiles with the source checkout hidden and system Node blocked: certificate/key flags, real UI/assets, Session RPC, authentication/authority rejection, Remote event WebSocket ready/close, mTLS plugin and actual browser handoff.",
+    "limitations": [
+      "The accepted HTTPS Duplex exposes actual native SSL metadata but does not yet implement the complete TLSSocket API/class contract, private Node handles, session/context replacement or all HTTP server streaming/lifecycle semantics",
+      "Agent pooling, custom transports, complete HTTP message/lifecycle APIs and HTTP/2 remain unfinished",
+      "TLS extensions/certificate/session limitations are shared with nativeTLS; not full Node HTTPS conformance or live-provider certification"
+    ]
+  },
+  "standaloneModuleEvaluation": {
+    "implementation": [
+      "tools/runtime/build-staged.mjs",
+      "tools/runtime/module-loader.mjs",
+      "tools/runtime/bridge.c",
+      "tools/runtime/localize.mjs",
+      "tools/runtime/vendor/scriptc/src/scr_island.c",
+      "tools/runtime/upgrade-socket.js",
+      "tools/runtime/sockets.c"
+    ],
+    "backend": "The static scriptc host recognizes the current upstream module-evaluation child invocation, passes actual arguments to its embedded engine, and loads one genuine ESM entry through the existing resolver/source callbacks. Static and dynamic imports, top-level await and native callbacks execute actual code. Explicit exits remain explicit; an unresolved entry with no work returns13 unless an exit code was set. Eval mode does not initialize DSH_HOME. No external Node or package-specific source substitutions. Built JS/ESM/CommonJS file entries use actual files and realpaths, lexical argv paths, genuine CommonJS main/parent/cache/load metadata, and the same ESM exit policy. Leading --max-old-space-size=<MiB> sets JS_SetMemoryLimit before context creation (QuickJS whole managed heap, not V8 old-generation space; native allocations excluded). Source-loader metadata preserves Node synthetic eval URLs separately from correctly encoded disk-file URLs. Socket cork batches use real writev dispatch; uv_try_write sends immediately accepted bytes and uv_write queues only the remainder.",
+    "verification": "Two new runtime controls compare genuine ESM imports/metadata with Node and cover syntax/throw/reject failures, unresolved await, explicit exits and beforeExit continuation. Full runtime233/233PASS. Artifact controls compare actual --eval/-e imports, argv/execArgv, error/exit status, missing input and lack of implicit data-home creation. File controls compare Unicode/space paths, symlink main modules, metadata, arguments and failure/exit behavior with Node. Allocation controls prove actual failure under32MiB, success uncapped and under a later256MiB flag, and rejection of invalid limits. Generic Writable/Duplex batch comparisons cover byte/object modes, synchronous/asynchronous callbacks and errors. Actual packaged per-call PTC control uses the upstream provider/bootstrap and fd7 with genuine read-only write denial and typed bindings; lifecycle relocation regression lives in harness-ptc.test.mjs.",
+    "limitations": [
+      "Supported CLI entry forms are module-first --input-type=module --eval/-e and path/.js/.mjs/.cjs file arguments, optionally preceded by --max-old-space-size=<MiB> flags",
+      "One CLI module evaluation per process; general Node CLI options, full interactive REPL/VM, real worker/fork/IPC and general native-addon loading remain incomplete"
+    ]
+  },
+  "nodePty": {
+    "version": "1.2.0-beta.15",
+    "source": "Maintained node-pty package pinned in deepseek-harness/pnpm-lock.yaml; Linux src/unix/pty.cc termios and native API behavior",
+    "license": "MIT",
+    "licensePath": "tools/runtime/vendor/node-pty/LICENSE"
+  },
+  "nativePTY": {
+    "implementation": [
+      "tools/runtime/pty.c",
+      "tools/runtime/sockets.c",
+      "tools/runtime/module-loader.mjs",
+      "tools/runtime/vendor/scriptc/src/scr_island.c"
+    ],
+    "backend": "Real Linux openpty/fork, controlling session/terminal, terminal defaults, isolated execve environment and close-on-exec/inherited-fd cleanup. Actual kernel window sizing and raw mode. The maintained node-pty JavaScript loads its version-specific native API from machine code statically linked into the host; arbitrary Node-API loading remains refused. Libuv TTY streams carry actual bytes with Readable buffering. A genuine pidfd supplies exit readiness without periodic polling; waitpid reports and reaps the owned child. Engine teardown terminates and reaps remaining owned PTY children. No external Node runtime, fake package or fabricated native handle.",
+    "verification": "Thirteen Node-peer/runtime controls cover actual tty identity, cwd/environment, Unicode input, real size and SIGWINCH, raw single-byte input, status/signal exits, reaping, bounded paused4MiB output, launch/validation errors, master/slave I/O, async context, descriptors/weak lifetime, uncloneable resources and actual engine-exit child cleanup. Shared Readable readable setter and EventEmitter once semantics have independent comparisons. Node peer is the maintained Node-API implementation compiled by current Zig against pinned Node26 headers into a test-only directory. Four Node/native HTTP/HTTPS CLI controls exercise actual ctx.subprocess.spawnTerminal input, resize, output, real outcome and termination; relocated native hides the checkout and blocks system Node. The Node CLI reference uses its public loader hook to select the independently built maintained Node-API addon. Malformed native calls and argument types throw actual Error objects; result metadata allocates before fork and error paths retain descriptor/child ownership.",
+    "limitations": [
+      "Linux x86_64/musl target; real pidfd support is required for the PTY child watcher",
+      "Version-specific node-pty native binding port, not a general Node-API ABI loader; Sharp/Koffi and unrelated native addons remain unported",
+      "Complete public TTY class contracts (including ReadStream Socket inheritance and WriteStream behavior), full terminal tool/UI workflows, positive systemd scope mode and Windows/macOS PTYs are not yet certified",
+      "Child launch failures retain real status/diagnostics but native diagnostic wording can differ from node-pty; descriptor/dimension inputs reject out-of-range values"
+    ]
+  },
+  "webStreamsPolyfill": {
+    "version": "4.3.0",
+    "tarball": "https://registry.npmjs.org/web-streams-polyfill/-/web-streams-polyfill-4.3.0.tgz",
+    "integrity": "sha512-/Gnggvj9oSrEvJbDyyPtAnxBt5fGQM2iWOKQNu7ie1OxDgK40iZpyV3TKaRiEzVj1oA1UxKnEy9XPXh6PW3eVw==",
+    "sha256": "79088822b40c14670896a9a803d981d4e26b66c5e2b4ca7d80cd9c143f6078c4",
+    "release": "https://github.com/MattiasBuelens/web-streams-polyfill/releases/tag/v4.3.0",
+    "files": {
+      "tools/runtime/vendor/web-streams-polyfill/polyfill.js": "30835bf3c9af5236b16126f83512d5daaf5e6b53d93ae4e61efadce775857a95",
+      "tools/runtime/vendor/web-streams-polyfill/LICENSE": "08da29e331bf06ef511aff652e22de39a72a7e1547864bbc53d2686b5e045ef3"
+    },
+    "license": "MIT",
+    "integration": "Unmodified official polyfill embedded in the static host and evaluated before the web prelude; replaces the handwritten ReadableStream, WritableStream and TransformStream classes. No external Node or JavaScript package is needed at runtime.",
+    "nodeAdapters": "Node 26.12.0 internal/webstreams/adapters reference; real drain/EOS/error/cancel ownership, shared finished options, bounded readable prefetch and actual byte/BYOB buffers. No timer-based success fallback.",
+    "verification": "Node comparison controls for queue strategies and idle pulls; real BYOB transfer/byte controllers, serialized writes/locks, pipeTo failure/cancel, tee/iterator cleanup, native backpressure/finish/error/abort/closed propagation, Duplex projection completion, bounded four MiB prefetch and the actual Session ZIP stream. SDK, SDK-minimal and ACP controls use the maintained LLM replay adapter for two model turns and independently verify persisted sessions. Not full WPT or Node stream conformance certification."
+  },
+  "performance": {
+    "implementation": [
+      "tools/runtime/performance.c",
+      "tools/runtime/performance.js"
+    ],
+    "reference": "Node v26.12.0 lib/internal/perf/{performance,usertiming,resource_timing,observe}.js; vendor/node/LICENSE",
+    "backend": "CLOCK_REALTIME and CLOCK_MONOTONIC captured at native process initialization; actual user/resource entries, capacity-limited resource buffer and asynchronous observer dispatch.",
+    "verification": "Six Node comparisons: real clocks and shared globals; actual resource fields and cache policy; marks/measures and cloned details; asynchronous observers and record lifetime; overflow and clearing; receiver/name/option validation.",
+    "incomplete": [
+      "eventLoopUtilization",
+      "monitorEventLoopDelay",
+      "timerify",
+      "nodeTiming"
+    ]
+  },
+  "httpHeaderBudget": {
+    "implementation": "tools/runtime/vendor/scriptc/src/scr_http.c",
+    "defaultBytes": 16384,
+    "reference": "Node v26.12.0 src/node_http_parser.cc TrackHeader; vendor/node/LICENSE",
+    "verification": "Four Node comparisons cover exact limits and complete/fragmented request/response header rejection; server 431 and client HPE_HEADER_OVERFLOW.",
+    "incomplete": [
+      "Custom maxHeaderSize parser options",
+      "Complete Node HTTP parser compatibility"
+    ]
+  },
+  "wamr": {
+    "version": "2.4.5",
+    "source": "https://codeload.github.com/wasm-micro-runtime/wasm-micro-runtime/tar.gz/refs/tags/WAMR-2.4.5",
+    "directory": "wasm-micro-runtime-WAMR-2.4.5",
+    "sha256": "1ab09d51099f276ca4a1d6629f6b589aab2bd0caa01445e05031a4bed22c199b",
+    "license": "vendor/wamr/LICENSE",
+    "localChanges": [
+      "Notify the native JS bridge after actual memory growth, including zero growth, so retained ArrayBuffers detach before JavaScript can access moved storage.",
+      "Compile native per-import function binding with WAMR internal headers/configuration, preserving independent declared imports and instances without a process-global native symbol registry.",
+      "Preserve declared memory page sizes and maxima for JavaScript-side growth, including modules without memory.grow instructions; invoke imported start functions and leave Emscripten post-instantiate/constructor exports explicit, as in the WebAssembly JS API."
+    ],
+    "configuration": "Static musl fast interpreter/SIMD/bulk memory/reference types; shrinking, AOT/JIT/WASI/builtin libc/multi-module/pthreads disabled."
+  },
+  "simde": {
+    "version": "0.8.2",
+    "source": "https://codeload.github.com/simd-everywhere/simde/tar.gz/refs/tags/v0.8.2",
+    "directory": "simde-0.8.2",
+    "sha256": "ed2a3268658f2f2a9b5367628a85ccd4cf9516460ed8604eed369653d49b25fb",
+    "license": "vendor/simde/LICENSE"
+  },
+  "webAssembly": {
+    "implementation": [
+      "tools/runtime/wasm.c",
+      "tools/runtime/wasm.js",
+      "tools/runtime/wamr-imports.c"
+    ],
+    "backend": "Genuine static WAMR 2.4.5 execution with immutable source snapshots and isolated engine-owned instances. Numeric functions/imports, multi-result exports, real exported/standalone memory, numeric exported globals and readable function tables. Private native resources retain callbacks/modules/functions/buffers through GC; memory changes detach old ArrayBuffers and engine-owned buffers cannot transfer in JavaScript. Module structured cloning constructs a genuine independent module; live VM resources are marked uncloneable.",
+    "verification": "16 current Node comparisons: numeric execution/aliases/traps, precise i32/i64/f32/f64 imports and conversion errors, reentry and independent instances/import getters, globals/tables, validation, imported/declared start behavior, native/opcode/zero memory growth, callback-time detachment, buffer transfer rejection, async compilation/reflection/custom sections, retained-resource GC, genuine Module cloning/resource clone rejection, and actual Undici8.12.3 MVP/SIMD parser binaries.",
+    "incomplete": [
+      "Reference-typed and vector JavaScript values",
+      "Non-function imports and multi-result JavaScript imports",
+      "Standalone Global and Table constructors",
+      "Table mutation/growth",
+      "Streaming compilation/instantiation",
+      "Shared memory, memory64 and WASI",
+      "Full WebAssembly JS/WPT conformance"
+    ]
+  },
+  "weakReferences": {
+    "implementation": "QuickJS-ng 0.17.0 native kept-object identity set; host checkpoint and teardown integration",
+    "verification": "Five Node comparisons cover immediate/microtask GC retention, dereference pinning and later collection, symbols and invalid targets, 4096 distinct targets/100000 repeated dereferences, and actual finalization after a later checkpoint."
+  },
+  "webStreamFinished": {
+    "implementation": "Shared stream.finished observes the actual pinned web-streams-polyfill4.3.0 _state transitions with an owned accessor; no reader/writer lock or timer-based success. The polyfill source remains unchanged.",
+    "verification": "Seven additional Node comparisons cover unread queued data, real writable close/async context, error identity, abort resistance and invalid signals, shared completion/cancellation, GC, and real Node/Web stream predicates and disturbance history.",
+    "incomplete": "Version-specific state adapter must be reviewed when the maintained polyfill changes; full stream conformance is not certified."
+  },
+  "amaro": {
+    "version": "1.2.2",
+    "source": "https://registry.npmjs.org/amaro/-/amaro-1.2.2.tgz",
+    "sha256": "bec5913a0d577279686ea528dcc504be6ea4bb94bc700bbf993aba5c010fde85",
+    "integrity": "sha512-H1ReZZ8Te6HHaWAy9171A/iWkGZOusKCtdzmh6EnTgluiNiAV9OSmUIN5rZI1TZnw6+NAUNz+n6pAWoJAHhRIQ==",
+    "license": [
+      "vendor/amaro/LICENSE.md",
+      "vendor/amaro/dist/LICENSE"
+    ],
+    "implementation": "Unchanged maintained CommonJS distribution, including its real Rust/SWC WebAssembly parser. Embedded and loaded lazily through the normal CommonJS loader; executed by the genuine WAMR bridge. No external runtime or compiler.",
+    "files": {
+      "package.json": "5810ddb39195d9fdb71cf31f94df7a879a99c3614ba1b97d3643e3b0cebfb49f",
+      "LICENSE.md": "cba9aeb25bd2b45d01611a062df64db41b20302ffa81c4eb0d0d71b359e19e7c",
+      "dist/LICENSE": "21da174fa23042e1b27dce5a4f691c0340f8df53dbc3e435f2646a9d0ea8c3ec",
+      "dist/index.js": "335e8083cfd78a12f4ac4df6d1e80ac6562e2dc71aaf046aa5deb7f7ed2031c9",
+      "dist/internal.js": "a982b96a9e925de081c10a1cd8fb9ee5535de84d1d7a12c300396290c478c350"
+    },
+    "nodeApiReference": "Node v26.12.0 lib/internal/modules/typescript.js; vendor/node/LICENSE",
+    "verification": "Seven Node comparisons cover positional erasure/literals/Unicode/imports, actual PTC wrapper slices and async bindings, genuine syntax rejection, argument/options validation, source URLs, exception identity/recovery, repeated large programs and real WASM growth. Full PTC process execution remains incomplete."
+  },
+  "controlNode": {
+    "version": "26.12.1",
+    "binarySha256": "08f12d42fb304468e8ee86247fe686aae5b225836ea65e9d6566c11ae6ba2e8e",
+    "priorReference": "26.12.0 source attributions remain historical where algorithms did not change",
+    "binaryArchiveSha256": "6170b2d474e1c626f43cff3adc118df9fe3b573258a4fc3d850c8dbc6b079bbd",
+    "binaryArchive": "https://nodejs.org/dist/v26.12.1/node-v26.12.1-linux-x64.tar.xz"
+  },
+  "nativeRepl": {
+    "implementation": [
+      "tools/runtime/realms.c",
+      "tools/runtime/repl.js",
+      "tools/runtime/repl.test.mjs",
+      "tools/runtime/vendor/quickjs/quickjs.c",
+      "tools/runtime/vendor/quickjs/quickjs.h",
+      "tools/runtime/files.c"
+    ],
+    "reference": "Node26.12.1 lib/repl.js and current tagged persistent-process bootstrap",
+    "backend": "Actual JS_NewContext realms and global async JS_Eval retain lexical declarations across evaluations. Completion promises preserve genuine values and foreign Promise identity. Main-runtime host globals/import resolver and actual CommonJS require remain available; async callbacks preserve runtime async-context frames. Native realm owners mark their real context GC edges and release them on collection/teardown. No with(sandbox), source rewriting of declarations or fake worker/package aliases. process.chdir uses real uv_chdir with actual uv_cwd error origin, errno/code/syscall/path/dest and full error messages. NUL is rejected natively to prevent truncated paths. util.types.isNativeError queries the actual engine Error brand across realms; shared inspection preserves real exception headers.",
+    "verification": "Five controls cover genuine lexical retention/TLA/imports/expression completion/reset/console routing, async typed bindings and AsyncLocalStorage, parse-only validation and raw Promise identity, foreign native Error branding/message preservation, real process.chdir plus syscall metadata/invalid argument and native NUL checks, and GC lifetime. Full336 runtime controls PASS (38+298). Actual current persistent provider passes relocated lifecycle controls with checkout hidden/external Node blocked: owner isolation, typed42/tool errors/empty environment, read-only denial, cwd+import, redeclaration and runtime error state retention, release, hot-loop timeout/logs, cancellation, output overflow and recovery.",
+    "limitations": [
+      "Nonterminal REPL only; terminal editing/debugging, full interactive commands and complete node:repl compatibility remain unfinished",
+      "Existing node:vm implementation still needs migration onto this real context foundation; general workers/fork/IPC/native addons remain incomplete"
+    ]
+  },
+  "nativeModuleUrls": {
+    "reference": "Node26.12.1 lib/internal/data_url.js and lib/internal/modules/esm/{get_format,load}.js; vendor/node/LICENSE",
+    "implementation": "Shared actual module resolver/source loader preserves URL identities and loads JavaScript/JSON data URL modules from decoded bytes without temporary files. Attributes-aware native normalization validates data URL import attributes on every resolution, including cache hits. UTF-8, percent bytes and forgiving base64 follow the tested Node behavior. Builtins and absolute URL imports preserve their actual identities; data URLs provide no relative filesystem/package base.",
+    "limitations": "WebAssembly ESM modules and experimental text imports remain unsupported. General file URL query/fragment identity and full import-attribute handling for existing file modules remain incomplete.",
+    "embeddedGraph": "The compiler SDK graph scanner reads real JavaScript/JSON data URL dependencies through the shared source loader and preserves their URL keys when filesystem module keys are relocated."
+  },
+  "runtimeCleanup": {
+    "implementation": [
+      "runtime-cleanup.c",
+      "runtime-cleanup.h",
+      "bridge.c"
+    ],
+    "scope": "Thread-owned cleanup registration/draining; one embedded runtime lifetime per native owner thread. Concurrent private entries and public port transfers are verified, while the public FFI application wrapper remains single-invocation and public Worker construction/lifecycle remains incomplete."
+  },
+  "workerThreads": {
+    "status": "Native Worker construction is explicitly unsupported. Removed the old same-thread evaluator, mutable main-thread flags, fake stdio/performance and successful no-op termination.",
+    "mainThread": "Real main-thread metadata and Map-backed environment data preserve Node identities, SameValueZero keys and undefined deletion.",
+    "next": "Implement actual Worker bootstrap/metadata/environment, lifecycle, streams and termination; finish main-only signal routing and legacy scheduler/cache reclamation before enabling the constructor. Public endpoint transfer/adoption, fixed shared buffers and legacy callback-rename owner isolation are implemented."
+  },
+  "nativeIoShutdown": {
+    "implementation": [
+      "tools/runtime/dns.c",
+      "tools/runtime/files.c",
+      "tools/runtime/flock.c",
+      "tools/runtime/codecs.c"
+    ],
+    "behavior": "Release JS callbacks, cancel eligible queued work and drain native completions on the owning loop before engine destruction. Submitted close requests retain descriptor ownership and must run; explicit process.exit remains immediate.",
+    "verification": "A private fixture queues genuine libuv work retaining an engine callback, throws and verifies native completion on its owning thread before release. Current Node Worker reference waits for an already-running pipe read to return before termination resolves.",
+    "limitations": [
+      "Already-running OS syscalls can delay graceful shutdown.",
+      "Complete per-runtime isolation and public worker_threads remain unfinished."
+    ]
+  },
+  "nativeRuntimeIsolation": {
+    "implementation": [
+      "tools/runtime/bridge.c",
+      "tools/runtime/bridge.h",
+      "tools/runtime/runtime-cleanup.c",
+      "tools/runtime/dns.c",
+      "tools/runtime/icu.c",
+      "tools/runtime/wasm.c",
+      "tools/runtime/vendor/scriptc/src/scr_runtime.h"
+    ],
+    "verification": "Native C scheduler: 2048 timer awaits across 64 fibers on eight OS threads. Actual full embedded entry: warm runtime plus four concurrent private runtimes in one PID, compared with real Node Workers across 18 builtin controls; descriptor counts return to baseline, including unclosed SQLite ownership. Whole current source suite 398/398 passes. The same eight-owner C control verifies136 real callback renames and128 owner-thread capture releases, destruction of one pool while others remain active, and actual thread/descriptor baselines.",
+    "scope": "One embedded runtime lifetime per owning native thread. The public FFI wrapper retains one application invocation per process. Public Node Worker constructor still refuses until real transport and lifecycle are implemented.",
+    "sharedLibraries": "ICU common data and SIGPIPE setup use process pthread_once; performance origins initialize before main. WAMR 2.4.5 already protects its native engine reference count with runtime_lock on Linux; each runtime pairs documented native thread environment init/destroy. SQLite remains SQLITE_THREADSAFE=1.",
+    "remaining": [
+      "Public Worker bootstrap/metadata/environment, growable shared memory, stdout/stderr and termination",
+      "Process signal actor owner checks",
+      "Legacy C scheduler/cache capacity reclamation for worker lifetime"
+    ]
+  },
+  "structuredCloneTransport": {
+    "implementation": [
+      "tools/runtime/clone-data.c",
+      "tools/runtime/clone-data.h",
+      "tools/runtime/fixtures/clone-threads.c"
+    ],
+    "behavior": "Atomically reference-counted process-owned SharedArrayBuffer storage; private native serialized packets retain SAB storage and copy engine-allocated bytes before crossing runtime ownership. Packet bytes and native pointers are never exposed to JavaScript, and bytecode is forbidden. Public structuredClone copies ArrayBuffers before transfer detachment, validates transfer lists, preserves resizable storage, aliases and own array properties, and shares fixed SAB bytes.",
+    "verification": "Six new runtime controls: Node comparisons for transfers, rejection without early detachment, getter effects, shared-buffer graph identities and array/prototype-named properties; four real native consumers read 64 packets after the source engine is destroyed, complete 64000 atomic increments and return all instrumented native allocations to zero. Complete runtime suite 398/398 passes.",
+    "remaining": [
+      "Native Worker lifecycle remains unfinished; MessagePort transfer uses the native packet/adoption backend.",
+      "Growable SharedArrayBuffer cross-wrapper byteLength remains an upstream QuickJS 0.17 limitation; fixed shared buffers are covered.",
+      "The raw internal engine serializer accepts engine-supported values; the public native-port graph adapter encodes host objects, Error/DataView and sparse arrays before that seam."
+    ]
+  },
+  "nativeMessagePortTransport": {
+    "status": "Public MessageChannel/MessagePort, receiveMessageOnPort, transferred endpoint adoption, MessageEvent.ports and structuredClone now use native FIFO/packet ownership; Worker construction remains incomplete.",
+    "implementation": [
+      "tools/runtime/message-port.c",
+      "tools/runtime/message-port.h",
+      "tools/runtime/message-ports.c",
+      "tools/runtime/message-ports.js"
+    ],
+    "callers": [
+      "tools/runtime/fixtures/message-port-threads.c",
+      "tools/runtime/fixtures/message-port-runtimes.c",
+      "tools/runtime/fixtures/message-port-runtime-control.mjs"
+    ],
+    "ownership": "Owned native serialized packets and transferred endpoints in FIFO queues. One process-native graph mutex orders cross-channel ownership and foreign notification/detach. Prepared/received packets pin endpoints until adoption or discard; queued packets own endpoints and their existing queues. External/prepared endpoints root a native tracing pass that collects unreachable queued cycles without recursive destruction. Closing watchers retain physical channel storage until their owner loop finishes. No JSValue or runtime callback crosses threads. Allocation failures preserve caller ownership.",
+    "verification": "Complete source runtime suite 398/398 passes (38+360). Twenty public API comparisons with Node cover serialized graphs/host types, transfer forms and rejection, events/listeners, genuine ref/unref, async context, unreferenced-cycle GC and descriptors, and callback failure. Low-level controls send 4160 FIFO messages with 64000 shared increments and actual owner migration; four full embedded entries exchange native graphs and each exercise public local channels against real Node Workers. Idle wakeup and exception-time cleanup pass.",
+    "remaining": [
+      "Worker bootstrap, metadata/environment and actual lifecycle are not implemented; native runtime ownership and public port transport are separate verified foundations.",
+      "Worker metadata/bootstrap/environment, main-only signals, scheduler capacity reclamation, stdio and termination.",
+      "Advanced EventTarget options, realm moves and complete MessagePort API conformance."
+    ],
+    "closeOrdering": "A stopped receiver preserves queued messages ahead of peer closure. Actual native handle-close callbacks run on their owning loop with retained opaque state; message callbacks drain microtasks before later messages and close events. Node regression controls reproduced queue loss and incorrect message/checkpoint ordering before these fixes.",
+    "fairness": "Incoming queue snapshot/minimum 1000 message batches, rescheduled through the actual uv_async handle. A continuous producer regression verifies that a real timer can interrupt the queue; the unbounded implementation failed.",
+    "fairnessReference": "https://github.com/nodejs/node/blob/v26.12.1/src/node_messaging.cc",
+    "queuedEndpointVerification": "Native fixture passes source-runtime destruction with queued SAB graphs, old watcher closure after receiving-runtime exit, 2048 concurrent transferred endpoints on real OS threads, rooted/prepared ownership, consumed/discarded 2048-port chains, unreachable ring and self-target collection, closed-peer drops, unclaimed slots, invalid/duplicate/attached transfers and allocation failures; instrumented allocations return to zero and descriptor count returns to baseline. Public endpoints use these same native packet slots; a second four-runtime control sends64 reply channels and runs actual Stagehand worker-rpc requests/answers.",
+    "closePhase": "Explicit close immediately detaches the notifier but retains the endpoint/queued messages through its actual uv-close callback. Synchronous receive can consume those messages until that phase; outgoing posts validate/consume transfers but drop delivery while closing. A Node comparison reproduced queue loss before this fix. This also permits adoption of an initially valid transfer after a graph getter starts closing its old wrapper.",
+    "publicTransfer": "Validate initial transfer lists/source ports, clone graph with private port-slot records, serialize/allocate packets, detach buffers and endpoints, neuter old wrappers with their actual close callbacks retained, and adopt endpoints into new owning-runtime resources. Event ports include all listed endpoints. Discard/unclaimed cleanup and unreachable-cycle collection remain native. Node controls include graph-getter close/mark phases, synchronous/asynchronous async-context attribution and wrapper GC.",
+    "actualRpcControl": {
+      "implementation": "tools/runtime/fixtures/message-port-runtime-control.mjs",
+      "module": "deepseek-harness/packages/experimental/browser-use-stagehand-native/lib/types/worker-rpc.js",
+      "behavior": "Four native runtime OS threads compare with real Node Workers; public transferred reply channels preserve queued data, graph identity, buffer detachment, fixed SAB updates and close-time replies. Maintained RPC validates MessagePort branding and exercises success, operation error, malformed response and signal cancellation.",
+      "scope": "Actual RPC component; public Worker creation and complete browser/Stagehand lifecycle remain incomplete."
+    }
+  },
+  "workflowOverlapControl": {
+    "implementation": "tools/runtime/fixtures/workflow-vm-control.mjs",
+    "behavior": "Hold both deterministic provider results until two actual workflow agent-start events; assert maxInFlight=2 and inFlight=0 after completion. Node/native event-order comparison no longer depends on immediate provider results racing subsequent starts.",
+    "verification": "Node and relocated native Cordis/workflow controls pass2/2 with checkout hidden and external Node blocked.",
+    "scope": "Deterministic provider responses; live models and wider cancellation/concurrency remain unverified."
+  },
+  "legacyRenameOwners": {
+    "implementation": "tools/runtime/vendor/scriptc/src/scr_async.c",
+    "ownership": "Runtime-owned native pool with up to four persistent helpers. Only its owner accesses pending counts or retains/releases paths and closures. Helpers receive the pool explicitly, use its work/completion queues under its mutex, perform the actual OS rename, and publish results. Shutdown stops/joins that pool, suppresses undelivered callbacks, releases captured resources on the owner and destroys pool synchronization/storage.",
+    "verification": "Regression before.log aborts at the callback owner assertion. Enhanced scheduler fixture uses eight owners,136 actual success/error callbacks, first-owner teardown before remaining owners dispatch,128 abandoned captures with owner-thread destructor checks, and real /proc thread/descriptor baselines. Original2048 timer/fiber/ALS controls remain.",
+    "scope": "Legacy compiled C callback seam; public JS callback/Promise renames already use libuv. Does not implement public Workers or prove signal/scheduler-capacity ownership."
+  },
+  "processSignals": {
+    "implementation": [
+      "tools/runtime/signals.c",
+      "tools/runtime/vendor/scriptc/src/scr_events.c",
+      "tools/runtime/fixtures/signal-threads.c"
+    ],
+    "ownership": "Unreferenced libuv signal watches belong to the main runtime. Worker thread metadata suppresses OS watcher installation and delivery; legacy C listener registries retain and release captures on their owner. Loop teardown closes native watchers before engine destruction.",
+    "verification": "Eight Node comparisons cover delivery and arguments, once/off/bulk removal and restored default termination, loop liveness, invalid signals, async context and callback failure. Four real Worker runtimes register listeners while main receives an actual signal, then clean up before a second main signal; owner captures, native descriptors and original signal disposition are checked.",
+    "scope": "Internal runtime thread identity is genuine. Public Worker bootstrap, local exit and lifecycle remain unfinished."
+  }
+}

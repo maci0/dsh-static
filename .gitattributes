@@ -1,0 +1,3 @@
+# Preserve upstream source and the context whitespace in historical patches.
+tools/runtime/vendor/** -whitespace
+patches/*.patch -whitespace

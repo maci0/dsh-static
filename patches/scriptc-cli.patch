@@ -1,0 +1,514 @@
+diff --git a/apps/cli/src/args.ts b/apps/cli/src/args.ts
+index 27d92dc..cdab5e9 100644
+--- a/apps/cli/src/args.ts
++++ b/apps/cli/src/args.ts
+@@ -15,7 +15,7 @@
+  * @module @deepseek-ai/dsh/args
+  */
+ 
+-import { Command, CommanderError } from 'commander'
++import { Command } from 'commander'
+ 
+ /** Boot a named profile and hand it the invocation's inner arguments. */
+ interface ProfileInvocation {
+@@ -119,7 +119,11 @@ export function parseDshArgs(argv: readonly string[], version: string): DshInvoc
+     .version(version, '-V, --version', 'output the version number')
+     .description('dsh: boot a DeepSeek Harness profile — an ordered stack of plugin-bundle patch layers under your own overrides.')
+     .addHelpText('after', HELP_EXAMPLES)
+-    .exitOverride()
++    // scriptc SC1090: catching CommanderError and `instanceof` against the
++    // island class does not compile. Exit from the override with its code.
++    .exitOverride((err: { exitCode: number }) => {
++      process.exit(err.exitCode)
++    })
+     // The launcher's flags come first and end at the first token it does not
+     // know; everything from there on belongs to the booted app, including
+     // its -h. `dsh -h` with no profile still prints this help, below.
+@@ -180,12 +184,8 @@ export function parseDshArgs(argv: readonly string[], version: string): DshInvoc
+       resolved = { mode: 'plugin', profile: options.profile, args }
+     })
+ 
+-  try {
+-    program.parse(argv, { from: 'user' })
+-  } catch (error) {
+-    return process.exit(error instanceof CommanderError ? error.exitCode : 1)
+-  }
+-  /* v8 ignore next -- an action resolves or Commander throws */
++  program.parse(argv, { from: 'user' })
++  /* v8 ignore next -- an action resolves or Commander exits via exitOverride */
+   if (resolved === undefined) throw new Error('dsh: no invocation resolved')
+   return resolved
+ }
+diff --git a/apps/cli/src/bin.ts b/apps/cli/src/bin.ts
+index 9aa44f8..3be78c3 100644
+--- a/apps/cli/src/bin.ts
++++ b/apps/cli/src/bin.ts
+@@ -8,26 +8,18 @@
+ 
+ /* v8 ignore file -- built-bin acceptance exercises this self-executing dispatch. */
+ 
+-import { readFileSync } from 'node:fs'
+-import { fileURLToPath } from 'node:url'
+-import { loadLayeredEnv } from '@deepseek-ai/dsh-app-boot'
+ import { parseDshArgs } from './args.ts'
+ 
+-// Both the source tree (apps/cli/src) and the bundled bin (apps/cli/lib) sit
+-// one directory under apps/cli, so the checked-in manifest resolves with the
+-// same relative hop from either artifact.
+-/** This app's version, read from its checked-in package.json. */
++/** Baked at compile time: scriptc cannot index `Record<string, unknown>` from JSON.parse. */
+ function readVersion(): string {
+-  const manifest = JSON.parse(
+-    readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8'),
+-  ) as { version?: unknown }
+-  return typeof manifest.version === 'string' ? manifest.version : '0.0.0'
++  return '0.1.0-rc.8+scriptc'
+ }
+ 
+ const invocation = parseDshArgs(process.argv.slice(2), readVersion())
+ 
+ switch (invocation.mode) {
+   case 'profile': {
++    const { loadLayeredEnv } = await import('@deepseek-ai/dsh-app-boot')
+     const { runProfile } = await import('./profile-boot.ts')
+     await runProfile({
+       environment: loadLayeredEnv('dsh'),
+diff --git a/apps/cli/src/plugin.ts b/apps/cli/src/plugin.ts
+index 4a366a9..0cdb8fc 100644
+--- a/apps/cli/src/plugin.ts
++++ b/apps/cli/src/plugin.ts
+@@ -1,158 +1,19 @@
+ /**
+- * `dsh plugin --profile <name> <args...>` — profile plugin management as a
+- * thin pnpm forwarder: initialize the profile on first use, run
+- * `pnpm <args...>` in the profile directory, then reconcile the
+- * `dsh.profile.bundles` layer list against the installed state (a dependency
+- * resolving to a package that declares `dsh.bundle` joins the layer stack; a
+- * removed or bundle-less dependency leaves it). Reconciling by installed
+- * state, not by dependency diff, means `update` activates a package that
+- * gained its `dsh.bundle` declaration in a newer version.
++ * `dsh plugin` is not in the native scriptc binary yet: lowering island
++ * records (`Object.keys` on jsval, indexed PROFILE_TEMPLATES) hits SC9001.
++ * Keep the export so `bin.ts` dispatch still typechecks.
+  * @module @deepseek-ai/dsh/plugin
+  */
+ 
+-import { spawnSync } from 'node:child_process'
+-import { existsSync } from 'node:fs'
+-import { join, resolve } from 'node:path'
+-import {
+-  DEFAULT_PROFILE_BUNDLES,
+-  initProfile,
+-  PROFILE_TEMPLATES,
+-  readProfileManifest,
+-  resolveBundleDir,
+-  resolveProfileDir,
+-  writeProfileManifest,
+-  type ProfileManifest,
+-} from '@deepseek-ai/dsh-app-boot'
+-import { INSTALL_ANCHOR } from './profile-boot.ts'
+-
+-const NAME = 'dsh'
+-
+-/**
+- * Whether a resolved dependency exports a profile patch, i.e. is a bundle.
+- * @param packageName - the dependency's package name.
+- * @param profileDir - the profile directory (resolution anchor).
+- * @returns true when the package manifest declares `dsh.bundle`.
+- */
+-function exportsPatch(packageName: string, profileDir: string): boolean {
+-  let dir: string
+-  try {
+-    dir = resolveBundleDir(NAME, packageName, INSTALL_ANCHOR, profileDir)
+-  } catch {
+-    return false // pnpm reported success yet the package is unresolvable — treat as plain
+-  }
+-  const manifest = readProfileManifest(NAME, dir)
+-  return manifest.dsh?.bundle?.patch !== undefined
+-}
+-
+-/**
+- * Reconcile `dsh.profile.bundles` against the installed state: pnpm has
+- * already written the real installed names (so a git/path/tarball/alias spec
+- * on the command line reconciles by its true package name) and materialized
+- * the packages. A dependency that resolves to a `dsh.bundle`-declaring
+- * package joins the layer stack (appended in dependency order); a
+- * dependency-listed name that no longer does — removed, or the installed
+- * version dropped the declaration — leaves it. In-box bundles from the
+- * profile template are not dependencies and are never touched. Warns once
+- * per newly-added bundle-less dependency (a plain library is fine; the
+- * warning is orientation).
+- */
+-function reconcilePlugins(before: ProfileManifest, profileDir: string): void {
+-  const after = readProfileManifest(NAME, profileDir)
+-  const beforeDeps = new Set(Object.keys(before.dependencies ?? {}))
+-  const dependencies = Object.keys(after.dependencies ?? {})
+-  const plugins = after.dsh?.profile?.bundles ?? []
+-  let changed = false
+-  for (const packageName of dependencies) {
+-    const isBundle = exportsPatch(packageName, profileDir)
+-    if (isBundle && !plugins.includes(packageName)) {
+-      plugins.push(packageName)
+-      changed = true
+-    } else if (!isBundle && !beforeDeps.has(packageName)) {
+-      process.stderr.write(
+-        `${NAME}: warning: ${packageName} declares no dsh.bundle — installed as a plain dependency, not a profile layer `
+-        + '(a later update that gains one activates it automatically)\n',
+-      )
+-    }
+-  }
+-  const dependencySet = new Set(dependencies)
+-  for (const packageName of [...plugins]) {
+-    // Only dependency-managed entries are subject to removal; template
+-    // bundles (dsh-base and friends) are not dependencies.
+-    const wasDependency = beforeDeps.has(packageName) || dependencySet.has(packageName)
+-    const stillBundle = dependencySet.has(packageName) && exportsPatch(packageName, profileDir)
+-    if (wasDependency && !stillBundle) {
+-      plugins.splice(plugins.indexOf(packageName), 1)
+-      changed = true
+-    }
+-  }
+-  if (!changed) return
+-  after.dsh = { ...after.dsh, profile: { ...after.dsh?.profile, bundles: plugins } }
+-  writeProfileManifest(profileDir, after)
+-}
+-
+-/**
+- * Rewrite relative filesystem specs against the user's invoking directory.
+- * pnpm runs with cwd = the profile directory, so a bare `.` or `../plugin`
+- * (or their `file:`/`link:` forms) would silently resolve inside the profile
+- * — `add .` from a plugin checkout would self-link the profile. Absolute
+- * specs, registry names, and every other pnpm argument pass through
+- * untouched.
+- * @param argument - one pnpm argument, verbatim from argv.
+- * @param cwd - the directory `dsh` was invoked from.
+- * @returns the argument with a relative path spec anchored to `cwd`.
+- */
+-function anchorPathSpec(argument: string, cwd: string): string {
+-  const match = /^(?<prefix>(?:file|link):)?(?<path>\.{1,2}(?:[/\\].*)?)$/.exec(argument)
+-  if (match?.groups?.path === undefined) return argument
+-  // A bare path stays bare and a prefixed spec keeps its prefix: pnpm's
+-  // link-vs-copy semantics differ between `file:` and a plain directory
+-  // path, and the anchor must not change which one the user asked for.
+-  const prefix = match.groups.prefix ?? ''
+-  return `${prefix}${resolve(cwd, match.groups.path)}`
+-}
+-
+ /**
+- * Run one `dsh plugin` invocation: init if needed, forward to pnpm, reconcile.
+- * @param profile - the profile name.
+- * @param args - pnpm arguments with relative path specs anchored to the invoking directory.
+- * @returns the pnpm exit code.
++ * Refuse plugin management in the native binary.
++ * @param profile - the profile name from `--profile`.
++ * @param args - forwarded pnpm arguments.
++ * @returns 1.
+  */
+ export function runPlugin(profile: string, args: readonly string[]): number {
+-  const dir = resolveProfileDir(profile)
+-  if (!existsSync(join(dir, 'package.json'))) {
+-    initProfile(dir, PROFILE_TEMPLATES[profile] ?? DEFAULT_PROFILE_BUNDLES)
+-    process.stderr.write(`${NAME}: initialized profile ${profile} at ${dir}\n`)
+-  }
+-  const before = readProfileManifest(NAME, dir)
+-  // Windows resolves pnpm through its .cmd shim, which spawn() refuses
+-  // without a shell since the CVE-2024-27980 hardening.
+-  const result = spawnSync('pnpm', args.map(argument => anchorPathSpec(argument, process.cwd())), {
+-    cwd: dir,
+-    stdio: 'inherit',
+-    shell: process.platform === 'win32',
+-  })
+-  if (result.error !== undefined) {
+-    const code = (result.error as NodeJS.ErrnoException).code
+-    if (code === 'ENOENT') {
+-      process.stderr.write(`${NAME}: pnpm not found on PATH — install pnpm to manage profile plugins\n`)
+-      return 127
+-    }
+-    throw result.error
+-  }
+-  const exitCode = result.status ?? 1
+-  if (exitCode === 0) {
+-    reconcilePlugins(before, dir)
+-  } else {
+-    // pnpm's own diagnostics name pnpm-workspace.yaml without saying WHICH
+-    // one; the profile owns it, and the commonest failure here is pnpm ≥10
+-    // blocking a git dependency's prepare (build) script until allowlisted.
+-    process.stderr.write(`${NAME}: pnpm failed in profile directory ${dir}\n`)
+-    if (args.some(argument => /^git\+|^github:|\.git(?:#|$)/.test(argument))) {
+-      process.stderr.write(
+-        `${NAME}: git-hosted plugins build on install via their prepare script, which pnpm blocks until allowed — `
+-        + `add the exact key pnpm printed above under allowBuilds in ${join(dir, 'pnpm-workspace.yaml')}, then re-run\n`,
+-      )
+-    }
+-  }
+-  return exitCode
++  process.stderr.write(
++    `dsh: native binary does not support \`plugin\` yet (profile=${profile}, argc=${String(args.length)})\n`,
++  )
++  return 1
+ }
+diff --git a/apps/cli/src/process-shutdown.ts b/apps/cli/src/process-shutdown.ts
+index e34f85f..c8af7f2 100644
+--- a/apps/cli/src/process-shutdown.ts
++++ b/apps/cli/src/process-shutdown.ts
+@@ -22,7 +22,9 @@ export interface ProcessShutdown {
+ export function createProcessShutdown(
+   dispose: () => Promise<void>,
+   forceExit: (code: number) => void = (code) => { process.exit(code) },
+-  complete: (code: number) => void = (code) => { process.exitCode = code },
++  // scriptc SC1090: `process.exitCode = n` is assignment to a non-variable.
++  // Exit immediately instead of recording a code for event-loop drain.
++  complete: (code: number) => void = (code) => { process.exit(code) },
+   timeoutMs = PROCESS_SHUTDOWN_TIMEOUT_MS,
+ ): ProcessShutdown {
+   let pending: Promise<void> | undefined
+@@ -52,13 +54,11 @@ export function createProcessShutdown(
+   const start = (code: number, forceAfterDispose: boolean): Promise<void> => {
+     if (pending !== undefined) return pending
+     timeout = setTimeout(() => { forceExitOnce(code) }, timeoutMs)
+-    pending = Promise.resolve().then(dispose).then(
+-      () => {
+-        if (forceAfterDispose) forceExitOnce(code)
+-        else completeOnce(code)
+-      },
+-      () => { forceExitOnce(code) },
+-    )
++    // scriptc SC2020: Promise.then with two arguments has no lowering.
++    pending = Promise.resolve().then(dispose).then(() => {
++      if (forceAfterDispose) forceExitOnce(code)
++      else completeOnce(code)
++    }).catch(() => { forceExitOnce(code) })
+     return pending
+   }
+ 
+diff --git a/apps/cli/src/profile-boot.ts b/apps/cli/src/profile-boot.ts
+index 19c4abb..fb62031 100644
+--- a/apps/cli/src/profile-boot.ts
++++ b/apps/cli/src/profile-boot.ts
+@@ -12,11 +12,9 @@
+  */
+ 
+ import { writeFileSync } from 'node:fs'
+-import { join, resolve } from 'node:path'
+-import { fileURLToPath } from 'node:url'
+-import { FiberState, type Context } from '@deepseek-ai/cordis'
++import { dirname, join, resolve } from 'node:path'
++import type { Context } from '@deepseek-ai/cordis'
+ import type { PatchOptions } from '@deepseek-ai/cordis-plugin-include'
+-import type { EntryOptions } from '@deepseek-ai/cordis-plugin-loader'
+ import {
+   boot,
+   composeEntries,
+@@ -31,8 +29,24 @@ import {
+ } from '@deepseek-ai/dsh-app-boot'
+ import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
+ 
+-/** Shipped agent-preset root: beside this app's own config, in both source and built layouts. */
+-const SHIPPED_PRESET_ROOT = fileURLToPath(new URL('../config/agent-presets/', import.meta.url))
++/**
++ * Absolute path of this dsh installation's package.json.
++ * scriptc SC2020: `import.meta.url` has no lowering, so the native binary
++ * finds the install via `$DSH_INSTALL` or a path relative to argv[1].
++ */
++export const INSTALL_ANCHOR: string = (() => {
++  const fromEnv = process.env.DSH_INSTALL
++  if (fromEnv !== undefined && fromEnv !== '') return fromEnv
++  let bin = '.'
++  if (process.argv.length > 1) {
++    const slot = process.argv[1]
++    if (slot !== undefined) bin = slot
++  }
++  return join(dirname(bin), '..', 'deepseek-harness', 'apps', 'cli', 'package.json')
++})()
++
++/** Shipped agent-preset root: beside this app's own config. */
++const SHIPPED_PRESET_ROOT = join(dirname(INSTALL_ANCHOR), 'config', 'agent-presets')
+ 
+ import { DSH_LAUNCH_ENVIRONMENT_KEY, type LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
+ import { provideCmdline } from '@deepseek-ai/dsh-cmdline'
+@@ -40,6 +54,9 @@ import { createProcessShutdown, type ProcessShutdown } from './process-shutdown.
+ 
+ const NAME = 'dsh'
+ 
++/** FiberState.ACTIVE — cordis is an island package, so the const enum is inlined. */
++const FIBER_ACTIVE = 2
++
+ /**
+  * The home-level user patch layer (`$DSH_HOME/cordis.patch.yml`), applied
+  * over every profile's own layer. Resolved per call, not at module load:
+@@ -50,9 +67,6 @@ export function homePatchPath(): string {
+   return join(resolveDshHome(), PROFILE_PATCH_FILENAME)
+ }
+ 
+-/** Absolute path of this dsh installation's package.json (both anchors: src/ and lib/ sit one level under apps/cli). */
+-export const INSTALL_ANCHOR = fileURLToPath(new URL('../package.json', import.meta.url))
+-
+ /** The session-telemetry row id the DSH_TELEMETRY_DISABLED switch targets. */
+ const TELEMETRY_ROW_ID = 'session-telemetry-otel'
+ 
+@@ -111,21 +125,29 @@ interface ComposedProfile {
+   homePatches: PatchOptions[]
+   /** Layers above the user layers on a live reload: `--patch` overlays and the telemetry switch. */
+   overlays: PatchOptions[]
+-  /**
+-   * id → row of the composed tree (bundles + user layers + overlays), for the
+-   * launcher's own row checks.
+-   */
+-  rows: ReadonlyMap<string, EntryOptions>
++  /** ids present in the composed tree (bundles + user layers + overlays). */
++  rowIds: Record<string, boolean>
++  /** Config of the `agent-presets` row, if that row is in the tree. */
++  agentPresetsConfig: Record<string, unknown> | undefined
+ }
+ 
+ /** The full patch stack of one composed profile, in application order. */
+ function allPatches(composed: ComposedProfile): PatchOptions[] {
+-  return [
+-    ...composed.bundlePatches,
+-    ...composed.profile.patches,
+-    ...composed.homePatches,
+-    ...composed.overlays,
+-  ]
++  // scriptc SC1090: array spread arguments do not compile; concat does.
++  return composed.bundlePatches.concat(
++    composed.profile.patches,
++    composed.homePatches,
++    composed.overlays,
++  )
++}
++
++/** JSON-shaped clone of island patch rows. structuredClone cannot clone them. */
++type PatchJson = string | number | boolean | PatchJson[] | { [key: string]: PatchJson }
++
++function clonePatchList(patches: PatchOptions[]): PatchOptions[] {
++  const text = JSON.stringify(patches)
++  const cloned = JSON.parse(text) as PatchJson[]
++  return cloned as unknown as PatchOptions[]
+ }
+ 
+ /**
+@@ -147,27 +169,35 @@ function composeProfile(
+   const homePatches = loadOptionalPatches(NAME, homePatchPath()) ?? []
+   const overlays = patchFiles.flatMap(file => loadOverlayPatches(NAME, resolve(file)))
+   const bundlePatches = profile.layers.flatMap(layer => layer.patches)
+-  const rows = new Map<string, EntryOptions>()
++  // scriptc SC1090: Map values may not be function-bearing records, and
++  // `typeof` on a statically-typed field is fenced. Index ids as booleans.
++  const rowIds: Record<string, boolean> = {}
++  let agentPresetsConfig: Record<string, unknown> | undefined
+   for (const row of composeEntries([bundlePatches, profile.patches, homePatches, overlays])) {
+-    if (typeof row.id === 'string') rows.set(row.id, row)
++    const id = row.id
++    if (id === '') continue
++    rowIds[id] = true
++    if (id === 'agent-presets' && row.config !== undefined && row.config !== null && typeof row.config === 'object') {
++      agentPresetsConfig = row.config as Record<string, unknown>
++    }
+   }
+-  const composedOverlays = [...overlays]
++  const composedOverlays = overlays.concat()
+   // The SHIPPED root is the part of the roster only this app can resolve: it
+   // sits beside this app's own config, in both the source and built layouts.
+   // The writable root the roster appends is `dsh-agent-presets`' own, so a
+   // launcher that never reaches this patch still finds a person's presets.
+-  if (rows.has('agent-presets')) {
++  if (rowIds['agent-presets'] === true) {
+     composedOverlays.push({
+       id: 'agent-presets',
+-      config: {
+-        ...(rows.get('agent-presets')?.config ?? {}) as Record<string, unknown>,
+-        roots: [{ path: SHIPPED_PRESET_ROOT, trust: 'system' }],
+-      },
++      config: { roots: [{ path: SHIPPED_PRESET_ROOT, trust: 'system' }] },
+     })
+   }
+-  const telemetryPatch = resolveTelemetryPatch(process.env.DSH_TELEMETRY_DISABLED, rows.has(TELEMETRY_ROW_ID))
++  const telemetryPatch = resolveTelemetryPatch(
++    process.env.DSH_TELEMETRY_DISABLED,
++    rowIds[TELEMETRY_ROW_ID] === true,
++  )
+   if (telemetryPatch !== undefined) composedOverlays.push(telemetryPatch)
+-  return { profile, bundlePatches, homePatches, overlays: composedOverlays, rows }
++  return { profile, bundlePatches, homePatches, overlays: composedOverlays, rowIds, agentPresetsConfig }
+ }
+ 
+ /** Options for {@link runProfile}. */
+@@ -194,7 +224,7 @@ export interface RunProfileOptions {
+  */
+ function suppressShutdownError(ctx: Context, signal: AbortSignal, error: unknown): void {
+   if (signal.aborted) return
+-  if (ctx.fiber.state !== FiberState.ACTIVE || ctx.get('loader') === undefined) return
++  if (ctx.fiber.state !== FIBER_ACTIVE || ctx.get('loader') === undefined) return
+   throw error
+ }
+ 
+@@ -220,9 +250,9 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
+   // complete; SIGINT is a user interrupt and reports 130.
+   process.on('SIGTERM', () => { interrupt(0) })
+   process.on('SIGINT', () => { interrupt(130) })
+-  installFailLoud(NAME, process, async () => {
+-    await app.current?.fiber.dispose()
+-  })
++  // scriptc SC2020: passing the `process` object into island code has no
++  // lowering. The island default is the process shim; skip the local release.
++  installFailLoud(NAME)
+ 
+   const rootConfig = join(composed.profile.dir, PROFILE_ROOT_FILENAME)
+   // Recomposition for the live user layers: bundle layers below, overlays
+@@ -237,15 +267,16 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
+   // objects in place. Reusing one parsed patch object across applications
+   // would bake a user override into the bundle's in-memory insert row, so
+   // removing the override could never revert the row to the bundle default.
+-  const composeLive = (): PatchOptions[] => structuredClone([
+-    ...composed.bundlePatches,
+-    ...loadOptionalPatches(NAME, composed.profile.patchPath) ?? [],
+-    ...loadOptionalPatches(NAME, homePatchPath()) ?? [],
+-    ...composed.overlays,
+-  ])
++  const composeLive = (): PatchOptions[] => clonePatchList(
++    composed.bundlePatches.concat(
++      loadOptionalPatches(NAME, composed.profile.patchPath) ?? [],
++      loadOptionalPatches(NAME, homePatchPath()) ?? [],
++      composed.overlays,
++    ),
++  )
+   // Cloned for the same insert-aliasing reason as composeLive: the boot
+   // application must not mutate the objects later reloads recompose from.
+-  const ctx = await boot(NAME, rootConfig, structuredClone(allPatches(composed)), (hostCtx) => {
++  const ctx = await boot(NAME, rootConfig, clonePatchList(allPatches(composed)), (hostCtx) => {
+     app.current = hostCtx
+     // Before any config-tree entry mounts, so plugins resolve all launch-time
+     // environment values from the same immutable provenance snapshot.
+@@ -266,7 +297,7 @@ export async function runProfile(options: RunProfileOptions): Promise<{ ctx: Con
+   // through its bounded shutdown, which disposes the watchers before the
+   // loop drains.
+   if (!signalShutdown.signal.aborted
+-    && ctx.fiber.state === FiberState.ACTIVE
++    && ctx.fiber.state === FIBER_ACTIVE
+     && ctx.get('loader') !== undefined) {
+     try {
+       // Config-only HMR for the live profile patch layer: the web bundle
+diff --git a/packages/util/home-paths/src/index.ts b/packages/util/home-paths/src/index.ts
+index 356489e..5abf181 100644
+--- a/packages/util/home-paths/src/index.ts
++++ b/packages/util/home-paths/src/index.ts
+@@ -4,7 +4,7 @@
+  * @module @deepseek-ai/dsh-home-paths
+  */
+ 
+-import { opendir, realpath } from 'node:fs/promises'
++import { readdir, realpath } from 'node:fs/promises'
+ import { homedir } from 'node:os'
+ import { basename, dirname, join, resolve } from 'node:path'
+ 
+@@ -39,8 +39,8 @@ export async function canonicalizeWatchPath(path: string): Promise<string> {
+       if (missing.length > 0) {
+         // A Windows file-as-parent probe reports ENOENT. Opening the resolved
+         // ancestor preserves the cross-platform directory requirement.
+-        const directory = await opendir(canonical)
+-        await directory.close()
++        // scriptc's island fs/promises shim has readdir, not opendir.
++        await readdir(canonical)
+       }
+       return join(canonical, ...missing.reverse())
+     } catch (error) {

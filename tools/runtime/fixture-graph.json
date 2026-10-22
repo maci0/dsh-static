@@ -1,0 +1,34 @@
+{
+  "modules": [
+    {
+      "key": "/__dsh_fixture__/dependency.cjs",
+      "source": "exports.answer = 40;exports[\"hidden\"+\"Name\"]=99;",
+      "format": "cjs",
+      "esm": "const m=__scr_require('/__dsh_fixture__/dependency.cjs');export default m;export const answer=m.answer;"
+    },
+    {
+      "key": "/__dsh_fixture__/entry.mjs",
+      "source": "import {answer} from './dependency.cjs';export const result=answer+2;export const url=import.meta.url;",
+      "format": "esm"
+    },
+    {
+      "key": "/__dsh_fixture__/invalid.mjs",
+      "source": "import {hiddenName} from './dependency.cjs';export default hiddenName;",
+      "format": "esm"
+    }
+  ],
+  "edges": [
+    {
+      "from": "/__dsh_fixture__/entry.mjs",
+      "specifier": "./dependency.cjs",
+      "to": "/__dsh_fixture__/dependency.cjs",
+      "kind": "import"
+    },
+    {
+      "from": "/__dsh_fixture__/invalid.mjs",
+      "specifier": "./dependency.cjs",
+      "to": "/__dsh_fixture__/dependency.cjs",
+      "kind": "import"
+    }
+  ]
+}

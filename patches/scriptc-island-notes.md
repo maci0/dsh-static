@@ -1,0 +1,5 @@
+fs.promises.open(path, 'r') on a missing file now throws ENOENT (previously it returned a handle). Session export used open-for-read as exists(); the false positive looked like a .jsonl sibling of a .jsonl.zstd log.
+
+fs.promises.open(path, 'a').writeFile() used writeFileSync and replaced the file. Session jsonl persistence opens append handles and writeFile()s each batch, so every flush wiped the session header; export then 500ed on `corrupt session log: invalid header line`. Append flags now call appendFileSync.
+
+Island posix (spawn pipes, PTY, inotify) used to sit on `isl_io_pending`. That path only sleeps inside a fetch poll, so a live fs.watch with no in-flight fetch was a timeout-0 busy wait (~100% CPU on `dsh --profile web`). They now register through `scr_loop_set_posix` (pending/dispatch/pollfd): live objects keep the process alive, their fds join the idle poll(2), and dispatch drains so a level-triggered epoll event cannot spin. `isl_io_pending` is jobs, due island timers, and fetch only.

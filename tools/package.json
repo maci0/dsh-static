@@ -1,0 +1,26 @@
+{
+  "name": "tools",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": true,
+  "packageManager": "bun@1.4.3",
+  "engines": {
+    "node": ">=24"
+  },
+  "trustedDependencies": [],
+  "dependencies": {
+    "@scriptc/compiler": "0.4.1",
+    "@scriptc/runtime-linux-x64-gnu": "0.4.1",
+    "@scriptc/runtime-linux-x64-musl": "0.4.1",
+    "cjs-module-lexer": "2.3.0",
+    "resolve.exports": "2.0.4"
+  }
+}

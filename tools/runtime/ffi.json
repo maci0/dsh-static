@@ -1,0 +1,11 @@
+{
+  "ffi_format": 1,
+  "functions": [{
+    "name": "runEmbeddedRuntime",
+    "symbol": "dsh_runtime_run",
+    "params": ["string", "string"],
+    "returns": "i32"
+  }],
+  "libraries": ["./.build/fixture-runtime.o"],
+  "system_libraries": ["c++"]
+}
