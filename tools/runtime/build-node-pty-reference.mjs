@@ -5,7 +5,7 @@ import {cpSync,existsSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'nod
 import {createRequire} from 'node:module'
 import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-const root=fileURLToPath(new URL('../../',import.meta.url)),require=createRequire(join(root,'deepseek-harness/packages/test-support/native-probe/package.json'))
+const root=fileURLToPath(new URL('../../',import.meta.url)),require=createRequire(join(root,'deepseek-harness/packages/subprocess/subprocess-local/package.json'))
 const manifest=require.resolve('node-pty/package.json'),pkg=dirname(manifest),api=dirname(createRequire(manifest).resolve('node-addon-api/package.json')),header=join(dirname(dirname(process.execPath)),'include/node')
 const destination=join(root,'tools/runtime/.build/node-pty-reference'),binding=join(destination,'build/Release/pty.node'),marker=join(destination,'ready.json')
 const run=(command,args)=>{const result=spawnSync(command,args,{encoding:'utf8'});if(result.error)throw result.error;if(result.status!==0)throw new Error(result.stderr||`${command} exited ${result.status}`);return result.stdout}

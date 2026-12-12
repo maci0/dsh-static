@@ -127,6 +127,10 @@ test('relocated static distribution serves real UI and Session RPC with the enti
     for (const name of ['wamr','simde']) assert.equal(readFileSync(join(installed, `licenses/vendor/${name}/LICENSE`),'utf8'),readFileSync(join(root,`tools/runtime/vendor/${name}/LICENSE`),'utf8'))
     for (const name of ['LICENSE.md','dist/LICENSE']) assert.equal(readFileSync(join(installed, `licenses/vendor/amaro/${name}`),'utf8'),readFileSync(join(root,`tools/runtime/vendor/amaro/${name}`),'utf8'))
     assert.ok(existsSync(join(installed, 'licenses/landlock-run/LICENSE')))
+    const ripgrep = spawnSync(join(installed, 'node_modules/@vscode/ripgrep-linux-x64/bin/rg'), ['--version'], { encoding: 'utf8' })
+    assert.ifError(ripgrep.error)
+    assert.equal(ripgrep.status, 0, ripgrep.stderr)
+    assert.match(ripgrep.stdout, /^ripgrep /)
     const binary = join(installed, 'dsh')
     assert.equal(readFileSync(binary).includes(Buffer.from('dsh-test-gc')), false, 'Fixture GC instrumentation must not enter the application')
     for (const executable of [binary,join(installed,'node_modules/@deepseek-ai/node-addon-system-linux-x64/bin/landlock-run')]) {

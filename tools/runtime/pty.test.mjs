@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import test from 'node:test'
 const binary=new URL('./.build/probe',import.meta.url).pathname,reference=new URL('./.build/node-pty-reference/package.json',import.meta.url).pathname
-const installed=createRequire(new URL('../../deepseek-harness/packages/test-support/native-probe/package.json',import.meta.url)).resolve('node-pty/package.json')
+const installed=createRequire(new URL('../../deepseek-harness/packages/subprocess/subprocess-local/package.json',import.meta.url)).resolve('node-pty/package.json')
 async function invoke(t,native,source){
  const home=mkdtempSync(join(tmpdir(),'dsh-pty-')),env={...process.env,HOME:home,USERPROFILE:home,TMPDIR:home,PTY_PACKAGE:native?installed:reference};for(const key of Object.keys(env))if(key.startsWith('DSH_')||key==='DEEPSEEK_API_KEY')delete env[key]
  const child=spawn(native?binary:process.execPath,native?['resolve-evaluate',source]:['--expose-gc','-e',`Function(${JSON.stringify(source)})()`],{cwd:home,env,stdio:['ignore','pipe','pipe']});let stdout='',stderr='';child.stdout.on('data',data=>stdout+=data);child.stderr.on('data',data=>stderr+=data);const exited=once(child,'exit'),timer=setTimeout(()=>child.kill('SIGKILL'),15000)

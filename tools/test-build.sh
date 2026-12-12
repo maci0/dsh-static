@@ -6,6 +6,23 @@ dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 export HOME_LOG="$dir/home" BUILD_LOG="$dir/build-log"
 
+cat > "$dir/zig" <<'SH'
+#!/bin/sh
+test "$1" = version && printf '%s\n' "$TEST_ZIG_VERSION"
+SH
+chmod +x "$dir/zig"
+zig_stamp="$dir/runtime/zig-version"
+check_zig_stamp() {
+  TEST_ZIG_VERSION="$1" make --no-print-directory -C tools/runtime \
+    PATH="$dir:$PATH" BUILD="$dir/runtime" SCRIPTC_VERSION= SCRIPTC_RUNTIME_VERSION= "$zig_stamp"
+}
+check_zig_stamp 0.17.0
+touch -t 200001010000 "$zig_stamp" "$dir/before"
+check_zig_stamp 0.17.0
+[[ ! "$zig_stamp" -nt "$dir/before" && $(cat "$zig_stamp") == 0.17.0 ]]
+check_zig_stamp 0.17.1
+[[ "$zig_stamp" -nt "$dir/before" && $(cat "$zig_stamp") == 0.17.1 ]]
+
 cat > "$dir/dsh" <<'SH'
 #!/bin/sh
 printf '%s' "$DSH_HOME" > "$HOME_LOG"

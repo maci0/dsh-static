@@ -27,12 +27,16 @@ UPGRADE_SOCKET_SCRIPT := $(BUILD)/upgrade-socket-script.o
 REPL_SCRIPT := $(BUILD)/repl-script.o
 VM_SCRIPT := $(BUILD)/vm-script.o
 MESSAGE_PORTS_SCRIPT := $(BUILD)/message-ports-script.o
+EMBEDDED_SCRIPTS := $(CHILD_SCRIPT) $(TLS_SCRIPT) $(TLS_TRANSPORT_SCRIPT) $(INTL_SCRIPT) $(DATE_TIME_SCRIPT) \
+  $(FILES_SCRIPT) $(CODECS_SCRIPT) $(ASYNC_CONTEXT_SCRIPT) $(UPGRADE_SOCKET_SCRIPT) $(SOCKET_SCRIPT) \
+  $(WEB_STREAMS_SCRIPT) $(PERFORMANCE_SCRIPT) $(WASM_SCRIPT) $(REPL_SCRIPT) $(VM_SCRIPT) $(MESSAGE_PORTS_SCRIPT)
 CODECS_LIBRARIES := $(BUILD)/zlib/libzlib.a $(BUILD)/zstd/libzstd.a
 GLOB_LIBRARY := $(BUILD)/glob.a
 GLOB_COMPILER_STAMP := $(BUILD)/glob-scriptc-$(SCRIPTC_VERSION)-runtime-$(SCRIPTC_RUNTIME_VERSION)
 TLS_LIBRARIES := $(BUILD)/openssl/libssl.a $(BUILD)/openssl/libcrypto.a
 UV_LIBRARY := $(BUILD)/libuv/libuv.a
 ICU_LIBRARIES := $(BUILD)/icu/libicui18n.a $(BUILD)/icu/libicuuc.a $(BUILD)/icu/libicudata.a
+ZIG_STAMP := $(BUILD)/zig-version
 CFLAGS := -target x86_64-linux-musl -std=c11 -O2 -fno-math-errno -fno-strict-aliasing -pthread \
   -DSCR_DYNAMIC -DSCR_MUSL -DSCR_EMBEDDED_RUNTIME -D_GNU_SOURCE -Wno-deprecated-declarations -Wno-comment -Wno-macro-redefined \
   -I$(ROOT)/vendor/scriptc/src -I$(ROOT)/vendor/quickjs -I$(ROOT)/vendor/sqlite -I$(ROOT)/vendor/ada -I$(BUILD)/icu/include -I$(BUILD)/libuv/include -I$(BUILD)/zlib/include -I$(BUILD)/zstd/include -I$(BUILD)/openssl/include -I$(BUILD)/wamr/include -MMD -MP
@@ -42,7 +46,7 @@ export SCRIPTC_TARGET := x86_64-linux-musl
 
 .DEFAULT_GOAL := $(BUILD)/runtime.o
 .DELETE_ON_ERROR:
-.PHONY: test icu libuv codecs openssl wamr pty-reference
+.PHONY: test icu libuv codecs openssl wamr pty-reference FORCE
 
 icu:
 	@node $(ROOT)/build-icu.mjs
@@ -179,8 +183,8 @@ $(MESSAGE_PORTS_SCRIPT): $(ROOT)/embed-script.mjs $(ROOT)/message-ports.js
 	@node $(ROOT)/embed-script.mjs $(ROOT)/message-ports.js $(BUILD)/message-ports-script.S dsh_message_ports_script
 	@$(CC) -target x86_64-linux-musl -c $(BUILD)/message-ports-script.S -o $@
 
-$(BUILD)/combined.o: $(OBJECTS) $(CHILD_SCRIPT) $(TLS_SCRIPT) $(TLS_TRANSPORT_SCRIPT) $(INTL_SCRIPT) $(DATE_TIME_SCRIPT) $(FILES_SCRIPT) $(CODECS_SCRIPT) $(ASYNC_CONTEXT_SCRIPT) $(UPGRADE_SOCKET_SCRIPT) $(SOCKET_SCRIPT) $(WEB_STREAMS_SCRIPT) $(PERFORMANCE_SCRIPT) $(WASM_SCRIPT) $(REPL_SCRIPT) $(VM_SCRIPT) $(MESSAGE_PORTS_SCRIPT) $(GLOB_LIBRARY) $(ICU_LIBRARIES) $(UV_LIBRARY) $(CODECS_LIBRARIES) $(TLS_LIBRARIES) $(WASM_LIBRARY)
-	@$(CC) -target x86_64-linux-musl -r -nostdlib $(OBJECTS) $(CHILD_SCRIPT) $(TLS_SCRIPT) $(TLS_TRANSPORT_SCRIPT) $(INTL_SCRIPT) $(DATE_TIME_SCRIPT) $(FILES_SCRIPT) $(CODECS_SCRIPT) $(ASYNC_CONTEXT_SCRIPT) $(UPGRADE_SOCKET_SCRIPT) $(SOCKET_SCRIPT) $(WEB_STREAMS_SCRIPT) $(PERFORMANCE_SCRIPT) $(WASM_SCRIPT) $(REPL_SCRIPT) $(VM_SCRIPT) $(MESSAGE_PORTS_SCRIPT) -Wl,--start-group $(GLOB_LIBRARY) $(ICU_LIBRARIES) $(UV_LIBRARY) $(CODECS_LIBRARIES) $(TLS_LIBRARIES) $(WASM_LIBRARY) -Wl,--end-group -o $@
+$(BUILD)/combined.o: $(OBJECTS) $(EMBEDDED_SCRIPTS) $(GLOB_LIBRARY) $(ICU_LIBRARIES) $(UV_LIBRARY) $(CODECS_LIBRARIES) $(TLS_LIBRARIES) $(WASM_LIBRARY)
+	@$(CC) -target x86_64-linux-musl -r -nostdlib $(OBJECTS) $(EMBEDDED_SCRIPTS) -Wl,--start-group $(GLOB_LIBRARY) $(ICU_LIBRARIES) $(UV_LIBRARY) $(CODECS_LIBRARIES) $(TLS_LIBRARIES) $(WASM_LIBRARY) -Wl,--end-group -o $@
 
 $(BUILD)/runtime.o: $(BUILD)/combined.o $(ROOT)/localize.mjs $(ROOT)/../node_modules/@scriptc/compiler/dist/backend/object-localize.js
 	@node $(ROOT)/localize.mjs $< $@
@@ -254,3 +258,16 @@ test: $(BUILD)/probe $(BUILD)/fixture-tls-certificates $(BUILD)/fixture-glob-thr
 -include $(OBJECTS:.o=.d)
 -include $(BUILD)/fixture-clone-data.d
 -include $(BUILD)/fixture-message-port.d $(BUILD)/fixture-message-clone.d
+
+# Keep native objects in step with the dependency archives' Zig fingerprints.
+$(OBJECTS) $(EMBEDDED_SCRIPTS) $(GLOB_LIBRARY): $(ZIG_STAMP)
+$(addprefix $(BUILD)/,fixture-modules.o fixture-payload.o fixture-dns-resolver.o fixture-gc.o \
+  fixture-clone-data.o fixture-message-port.o fixture-message-clone.o fixture-tls-certificates): $(ZIG_STAMP)
+
+FORCE:
+
+$(ZIG_STAMP): FORCE
+	@set -eu; version=$$(zig version); mkdir -p $(dir $@); \
+	tmp=$$(mktemp "$@.XXXXXX"); trap 'rm -f "$$tmp"' EXIT; \
+	printf '%s\n' "$$version" > "$$tmp"; \
+	if ! cmp -s "$$tmp" "$@"; then mv -f "$$tmp" "$@"; fi

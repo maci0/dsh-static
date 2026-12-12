@@ -269,8 +269,8 @@ void makecontext(ucontext_t *ucp, void (*func)(void), int argc, ...) {
 #elif defined(__aarch64__)
 
 /* musl's AArch64 ucontext embeds the kernel sigcontext after a 128-byte
- * signal mask. Keep the offsets pinned to the Zig 0.16 musl headers: the
- * assembly below saves the ABI's callee-preserved GPR and SIMD state there. */
+ * signal mask. The assembly below saves the ABI's callee-preserved GPR and
+ * SIMD state at the offsets checked against the target's musl headers. */
 _Static_assert(offsetof(ucontext_t, uc_mcontext.regs[0]) == 184,
                "unexpected musl AArch64 register layout");
 _Static_assert(offsetof(ucontext_t, uc_mcontext.sp) == 432,

@@ -16,15 +16,17 @@ The submodule merges upstream [`dsh-v0.2.1-rc.2`](https://github.com/deepseek-ai
 | --- | --- |
 | End user | Linux x86_64; the complete extracted distribution |
 | Model access | A configured model provider and credentials; DeepSeek accepts `DEEPSEEK_API_KEY` |
-| Contributor | Node.js `26.12.1`, pnpm `12.14.0`, npm `12.2.0` (workspace dependency), Bun `1.4.3`, Zig `0.17.0`, Make, Bash |
+| Contributor | Node.js `26.12.1`, pnpm `12.14.0`, npm `12.2.0` (workspace dependency), Bun `1.4.3`, Zig `0.17.1`, Make, Bash |
 
 The native library builds also use CMake `4.4.4`, Ninja `1.13.2`, Python `3.15.1`, Perl and tar. Install these tools on `PATH`; an optional local Node installation at `tools/.toolchain/node/` takes precedence. Downloaded toolchains, dependencies, build output and private diagnostic logs are excluded from Git.
+
+Check that `zig version` reports `0.17.1` before building. The native build uses Zig's C/C++ driver and archive tools through Make, CMake and the dependency build scripts. The runtime rebuilds its native objects when the Zig version changes.
 
 The distribution keeps profile files, presets, UI assets, and worker entries alongside the executable in `dist/`. Keep that directory together when installing or moving the application.
 
 Native data defaults to `~/.dsh-native`, preserving the previous port's location. Set `DSH_HOME` to choose another directory.
 
-The port uses the latest stable build and test tools. Versions checked on 2026-10-22 are scriptc `0.4.1`, Node `26.12.1`, Bun `1.4.3`, Zig `0.17.0`, pnpm `12.14.0`, TypeScript `7.0.2`, tsdown `0.23.1`, tsx `4.23.15`, Vite `8.3.5`, Vitest `5.0.5`, Oxlint `1.89.0`, Lefthook `2.2.2`, CMake `4.4.4`, and Ninja `1.13.2`. TypeScript 7 drives compilation; synchronous source analyzers still require the explicit TypeScript 6.0.3 API alias. That API migration remains incomplete.
+Versions checked on 2026-10-22 were scriptc `0.4.1`, Node `26.12.1`, Bun `1.4.3`, Zig `0.17.0`, pnpm `12.14.0`, TypeScript `7.0.2`, tsdown `0.23.1`, tsx `4.23.15`, Vite `8.3.5`, Vitest `5.0.5`, Oxlint `1.89.0`, Lefthook `2.2.2`, CMake `4.4.4`, and Ninja `1.13.2`. TypeScript 7 drives compilation; synchronous source analyzers still require the explicit TypeScript 6.0.3 API alias. That API migration remains incomplete.
 
 ## How it runs
 

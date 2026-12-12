@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, readdirSync, rmSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { accessSync, constants, cpSync, existsSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -25,6 +26,24 @@ try {
 await restoreLegacyHoists(destination, join(workspace, 'python/sdk-runtime/node_modules'))
 await materializeStagedLinks(destination)
 await deduplicateStagedWorkspacePackages(destination, workspace)
+
+// Legacy deploy can omit the optional platform package that grep requires at runtime.
+const ripgrepPlatform = '@vscode/ripgrep-linux-x64'
+const modules = join(destination, 'node_modules')
+const ripgrepTarget = join(modules, ripgrepPlatform)
+const ripgrepBinary = join(ripgrepTarget, 'bin/rg')
+if (!existsSync(ripgrepBinary)) {
+  const searchRequire = createRequire(join(workspace, 'packages/fs/tool-fs-search/package.json'))
+  const ripgrepRequire = createRequire(searchRequire.resolve('@vscode/ripgrep'))
+  const source = ripgrepRequire.resolve(`${ripgrepPlatform}/package.json`)
+  const staged = JSON.parse(readFileSync(join(modules, '@vscode/ripgrep/package.json'), 'utf8'))
+  if (JSON.parse(readFileSync(source, 'utf8')).version !== staged.optionalDependencies?.[ripgrepPlatform]) {
+    throw new Error(`Installed ${ripgrepPlatform} version does not match the staged ripgrep dependency`)
+  }
+  cpSync(dirname(source), ripgrepTarget, { recursive: true })
+}
+accessSync(ripgrepBinary, constants.X_OK)
+
 for (const name of readdirSync(destination)) {
   if (name !== 'node_modules' && name !== 'package.json') rmSync(join(destination, name), { recursive: true, force: true })
 }
